@@ -127,6 +127,17 @@ td.num b{font:700 20px/1 var(--display)}
 .homelink{display:inline-block;color:var(--mut);font-size:15px;text-decoration:none;margin:0 0 6px}
 .homelink:hover{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* keep every name and label inside its box on any screen */
+.tile .pn{min-width:0;max-width:100%}
+.plist2 .tile .pn{flex:1}
+.fit{display:block;white-space:nowrap;overflow:hidden;max-width:100%}
+.fit.wrap{white-space:normal;overflow-wrap:anywhere}
+.tile,.prow .nm{overflow-wrap:anywhere}
+button,td{overflow-wrap:break-word}
+.tabs button{white-space:nowrap;padding-left:8px;padding-right:8px}
+@media (max-width:720px){.plist2 .tile{padding:10px 12px;gap:10px;font-size:17px}.plist2 .tile .av{width:40px;height:40px;font-size:19px}.sb{padding:18px 14px 18px}.sb .tabs button{font-size:14px}}
+@media (max-width:380px){.plist2{grid-template-columns:1fr}.sb th{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -238,7 +249,17 @@ td.num b{font:700 20px/1 var(--display)}
   window.addEventListener("pagehide", () => { savePending(); flush(); });
 
   /* ---------- screens ---------- */
-  function render(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+  function fitNames() {
+    document.querySelectorAll(".fit").forEach((el) => {
+      el.style.fontSize = ""; el.classList.remove("wrap");
+      let fs = parseFloat(getComputedStyle(el).fontSize) || 18;
+      while (el.scrollWidth > el.clientWidth + 1 && fs > 12) { fs -= 1; el.style.fontSize = fs + "px"; }
+      if (el.scrollWidth > el.clientWidth + 1) el.classList.add("wrap");
+    });
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(fitNames));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames);
+  function render(html) { app.innerHTML = html; window.scrollTo(0, 0); requestAnimationFrame(fitNames); }
 
   function showAuth(mode, msg) {
     mode = mode || "login";
@@ -324,7 +345,7 @@ td.num b{font:700 20px/1 var(--display)}
 <div class="hm">
   <div>
     <div class="plist2" id="pg">
-      ${players.map((p) => `<button class="tile" data-p="${p.id}" style="--c:${colorFor(p)}"><span class="av" style="background:${colorFor(p)}">${esc(p.name.charAt(0).toUpperCase())}</span><span>${esc(p.name)}${p.is_parent ? "<small>Parent</small>" : ""}</span></button>`).join("")}
+      ${players.map((p) => `<button class="tile" data-p="${p.id}" style="--c:${colorFor(p)}"><span class="av" style="background:${colorFor(p)}">${esc(p.name.charAt(0).toUpperCase())}</span><span class="pn"><span class="fit">${esc(p.name)}</span>${p.is_parent ? "<small>Parent</small>" : ""}</span></button>`).join("")}
     </div>
     <div class="actions"><button class="ghost small" id="board">Full scoreboard</button><button class="ghost small" id="par">Parent screen</button></div>
   </div>
