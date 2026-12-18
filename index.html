@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reading Quest</title>
+<style>
+:root{--bg:#0f1720;--card:#17222e;--line:#2a3a4a;--ink:#eef3f7;--mut:#9fb0bf;--acc:#14b8a6;--acc2:#f59e0b;--bad:#f87171}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:26px;margin:6px 0 4px}h2{font-size:20px;margin:18px 0 8px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
+label{display:block;margin:10px 0 4px;font-size:15px;color:var(--mut)}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b121a;color:var(--ink);font-size:17px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--acc);color:#04201d;font-weight:650;min-height:46px}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button.small{padding:8px 12px;min-height:38px;font-size:15px}
+button.danger{background:transparent;color:var(--bad);border:1px solid #5b2a2a}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.tabs{display:flex;gap:6px;margin:8px 0 12px}
+.tabs button{background:transparent;color:var(--mut);border:1px solid var(--line);flex:1}
+.tabs button.on{background:var(--acc);color:#04201d;border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 12px;text-align:center;color:var(--ink);font-size:20px;font-weight:700;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.tile .av{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#04201d}
+.tile small{font-size:13px;color:var(--mut);font-weight:500}
+.err{color:var(--bad);min-height:1.2em;font-size:15px}
+.ok{color:var(--acc)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:14px}
+td.num,th.num{text-align:right}
+.rank{width:34px;font-weight:700;color:var(--acc2)}
+.switch{position:relative;width:52px;height:30px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#33414f;border-radius:30px;transition:.2s}
+.switch span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--acc)}
+.switch input:checked+span:before{transform:translateX(22px)}
+.prow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.prow .nm{flex:1;min-width:120px;font-weight:650}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:#0b121a;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:18px;font-weight:650}
+.chip small{color:var(--mut);font-weight:500;font-size:13px;margin-left:6px}
+#play{position:fixed;inset:0;background:#000;display:none;z-index:10}
+#play iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#play .back{position:absolute;left:10px;top:10px;z-index:2;background:rgba(15,23,32,.85);color:#fff;border:1px solid #445;padding:8px 14px;min-height:40px;font-size:15px}
+.hide{display:none!important}
+.levels .tile{font-size:18px;min-height:110px}
+.levels .tile small{font-size:14px}
+</style>
+</head>
+<body>
+<main id="app"><p class="mut">Loading…</p></main>
+<div id="play"><button class="back" id="backBtn">◀ Back</button><iframe id="frame" title="Game" allow="microphone; autoplay"></iframe></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  "use strict";
+  const CFG = window.LL_CONFIG || {};
+  const app = document.getElementById("app");
+  const playBox = document.getElementById("play");
+  const frame = document.getElementById("frame");
+  const sb = window.supabase && window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
+  window.__ll_sb = sb; // used by tests
+
+  const LEVELS = [
+    { id: "level1", file: "levels/level1.html", name: "Level 1", sub: "Fern Valley", counts: false },
+    { id: "level2", file: "levels/level2.html", name: "Level 2", sub: "Redrock Ridge", counts: true },
+    { id: "level3", file: "levels/level3.html", name: "Level 3", sub: "Starfall Harbour", counts: true },
+    { id: "level4", file: "levels/level4.html", name: "Level 4", sub: "Big Screen City", counts: true },
+    { id: "arcade", file: "levels/arcade.html", name: "Arcade", sub: "Bonus games", counts: true },
+  ];
+  const GAME_NAMES = {
+    "a-maze": "Glow Maze", "a-quiz": "Quiz Raid", "a-sky": "Sky Forts",
+    "l2-moto": "Ridge Rally", "l2-search": "Quarry Word Hunt", "l2-stack": "Letter Drop",
+    "l3-boat": "Canyon Jet", "l3-crack": "Star Code", "l3-rocket": "Rocket Run",
+    "l4-board": "Wild Board", "l4-climb": "Gecko's Climb", "l4-crew": "Sparkbot Workshop", "l4-dash": "City Dash", "l4-flight": "Kingfisher Flight",
+  };
+  const COLORS = ["#5eead4", "#fbbf24", "#93c5fd", "#f9a8d4", "#a7f3d0", "#fdba74", "#c4b5fd", "#fca5a5", "#bef264", "#67e8f9"];
+  const PERIODS = [["week", "This week"], ["month", "This month"], ["all", "All time"]];
+
+  let session = null, players = [], current = null, parentUnlocked = false;
+  const state = { boardPeriod: "week", breakdownPlayer: null, breakdownPeriod: "all" };
+
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const $ = (sel) => app.querySelector(sel);
+  const colorFor = (p) => COLORS[Math.max(0, players.indexOf(p)) % COLORS.length];
+  const gameName = (g) => GAME_NAMES[g] || String(g || "").replace(/^[a-z0-9]+-/, "").replace(/-/g, " ");
+  const cleanName = (s) => String(s || "").replace(/\s+/g, " ").trim();
+  const validName = (s) => /^[\p{L}][\p{L}' -]{0,19}$/u.test(s);
+
+  /* ---------- time: week starts Monday, New Zealand time ---------- */
+  const TZ = "Pacific/Auckland";
+  function nzParts(d) {
+    const f = new Intl.DateTimeFormat("en-NZ", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", weekday: "short" });
+    const o = {};
+    for (const p of f.formatToParts(d)) o[p.type] = p.value;
+    return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second, wd: o.weekday };
+  }
+  function nzMidnight(y, m, d) {
+    // the UTC instant of 00:00 on y-m-d in New Zealand
+    let t = Date.UTC(y, m - 1, d);
+    for (let i = 0; i < 2; i++) {
+      const p = nzParts(new Date(t));
+      const asUtc = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
+      t -= asUtc - Date.UTC(y, m - 1, d);
+    }
+    return new Date(t);
+  }
+  function periodStart(period, now) {
+    now = now || new Date();
+    if (period === "all") return null;
+    const p = nzParts(now);
+    if (period === "month") return nzMidnight(p.y, p.m, 1);
+    const back = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[p.wd] || 0;
+    const base = new Date(Date.UTC(p.y, p.m - 1, p.d) - back * 86400000);
+    return nzMidnight(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate());
+  }
+  window.__ll_periodStart = periodStart; // used by tests
+
+  /* ---------- saving each word attempt ---------- */
+  const PKEY = "ll-pending";
+  let pending = [];
+  try { pending = JSON.parse(localStorage.getItem(PKEY) || "[]"); if (!Array.isArray(pending)) pending = []; } catch (_) { pending = []; }
+  let flushing = false, flushTimer = null;
+  const savePending = () => { try { localStorage.setItem(PKEY, JSON.stringify(pending.slice(-500))); } catch (_) {} };
+  async function flush() {
+    if (flushing || !session || !pending.length) return;
+    flushing = true;
+    const batch = pending.slice(0, 100);
+    try {
+      const { error } = await sb.from("attempts").insert(batch);
+      if (!error) { pending = pending.slice(batch.length); savePending(); }
+      else if (error.code === "42501" || error.code === "23503") { pending = pending.slice(batch.length); savePending(); } // player removed or not this family's: drop
+    } catch (_) {} finally { flushing = false; }
+    if (pending.length && session) schedule(5000);
+  }
+  function schedule(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms); }
+  window.addEventListener("message", (e) => {
+    if (!current || e.source !== frame.contentWindow) return;
+    if (e.origin !== location.origin && e.origin !== "null") return;
+    const d = e.data || {};
+    if (d.type !== "ll-turn") return;
+    const lv = LEVELS.find((l) => l.id === d.level);
+    if (!lv || !["read", "assisted", "missed"].includes(d.result)) return;
+    const word = String(d.word || "").slice(0, 40), game = String(d.game || "").slice(0, 40);
+    if (!word || !game) return;
+    pending.push({ player_id: current.id, level: lv.id, game, word, result: d.result, played_at: new Date().toISOString() });
+    savePending();
+    pending.length >= 20 ? flush() : schedule(4000);
+  });
+  window.addEventListener("pagehide", () => { savePending(); flush(); });
+
+  /* ---------- screens ---------- */
+  function render(html) { app.innerHTML = html; window.scrollTo(0, 0); }
+
+  function showAuth(mode, msg) {
+    mode = mode || "login";
+    const signup = mode === "signup";
+    render(`
+<h1>Reading Quest</h1>
+<p class="mut">Reading games for kids, with a family scoreboard.</p>
+<div class="card">
+  <div class="tabs"><button data-m="login" class="${signup ? "" : "on"}">Log in</button><button data-m="signup" class="${signup ? "on" : ""}">Parent sign up</button></div>
+  <form id="authForm">
+    <label for="em">Parent email</label><input id="em" type="email" autocomplete="email" required>
+    <label for="pw">Password</label><input id="pw" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8" required>
+    ${signup ? `<p class="mut" style="margin-top:10px">At least 8 characters. Sign up as the parent or guardian. Children don't need their own email; you add them by first name after you sign up.</p>` : ""}
+    <p class="err" id="authErr">${esc(msg || "")}</p>
+    <div class="row spread"><button type="submit">${signup ? "Create family account" : "Log in"}</button>${signup ? "" : `<button type="button" class="ghost small" id="forgot">Forgot password?</button>`}</div>
+  </form>
+</div>
+<div class="card mut">
+  <b>Privacy</b>
+  <p>We store your email and password login, each player's first name or nickname, and which words they read, with the date. No child emails, photos, addresses or ages. Only your family can see your players and scores. You can remove a player and their scores at any time from the parent screen.</p>
+</div>`);
+    app.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => showAuth(b.dataset.m)));
+    const err = $("#authErr");
+    const fg = $("#forgot");
+    if (fg) fg.addEventListener("click", async () => {
+      const email = $("#em").value.trim();
+      if (!email) { err.textContent = "Type your email first, then tap Forgot password."; return; }
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      err.className = error ? "err" : "ok";
+      err.textContent = error ? friendly(error) : "If that email has an account, a reset link is on its way.";
+    });
+    $("#authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = $("#em").value.trim(), password = $("#pw").value;
+      err.className = "err"; err.textContent = "";
+      const btn = e.submitter || $("#authForm button[type=submit]"); btn.disabled = true;
+      try {
+        if (signup) {
+          const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
+          if (error) throw error;
+          if (!data.session) { err.className = "ok"; err.textContent = "Check your email to confirm your account, then log in here."; }
+        } else {
+          const { error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+        }
+      } catch (ex) { err.className = "err"; err.textContent = friendly(ex); }
+      btn.disabled = false;
+    });
+  }
+
+  function showNewPassword() {
+    render(`<h1>Set a new password</h1><div class="card"><form id="npf"><label for="np">New password</label><input id="np" type="password" minlength="8" autocomplete="new-password" required><p class="err" id="npe"></p><button type="submit">Save password</button></form></div>`);
+    $("#npf").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.updateUser({ password: $("#np").value });
+      if (error) $("#npe").textContent = friendly(error); else home();
+    });
+  }
+
+  function friendly(e) {
+    const m = String((e && e.message) || e || "");
+    if (/invalid login/i.test(m)) return "That email and password don't match.";
+    if (/already registered/i.test(m)) return "That email already has an account. Try Log in.";
+    if (/rate limit/i.test(m)) return "Too many tries just now. Please wait a few minutes.";
+    if (/not confirmed/i.test(m)) return "Please confirm your email first, using the link we sent.";
+    if (/password/i.test(m) && /characters/i.test(m)) return "The password needs at least 8 characters.";
+    return m || "Something went wrong. Please try again.";
+  }
+
+  async function loadPlayers() {
+    const { data, error } = await sb.from("players").select("id,name,is_parent,on_scoreboard,created_at").order("is_parent").order("created_at");
+    if (error) throw error;
+    players = data || [];
+  }
+
+  async function home() {
+    current = null;
+    try { await loadPlayers(); } catch (e) { render(`<p class="err">${esc(friendly(e))}</p><button id="retry">Try again</button>`); $("#retry").onclick = home; return; }
+    if (!players.length) return showParent(true);
+    render(`
+<div class="row spread"><h1>Who's playing?</h1><button class="ghost small" id="out">Log out</button></div>
+<div class="grid" id="pg">
+  ${players.map((p) => `<button class="tile" data-p="${p.id}"><span class="av" style="background:${colorFor(p)}">${esc(p.name.charAt(0).toUpperCase())}</span>${esc(p.name)}${p.is_parent ? "<small>Parent</small>" : ""}</button>`).join("")}
+</div>
+<div class="row" style="margin-top:18px"><button id="board">🏆 Scoreboard</button><button class="ghost" id="par">Parent screen</button></div>`);
+    app.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => showLevels(players.find((p) => p.id === b.dataset.p))));
+    $("#board").onclick = () => showBoard();
+    $("#par").onclick = () => (parentUnlocked ? showParent() : showGate());
+    $("#out").onclick = async () => { await flush(); parentUnlocked = false; await sb.auth.signOut(); };
+  }
+
+  function showLevels(p) {
+    current = p;
+    render(`
+<div class="row spread"><h1>Hi ${esc(p.name)}!</h1><button class="ghost small" id="sw">Switch player</button></div>
+<p class="mut">Pick a level.</p>
+<div class="grid levels">
+  ${LEVELS.map((l) => `<button class="tile" data-l="${l.id}">${esc(l.name)}<small>${esc(l.sub)}${l.counts ? "" : " · not on the scoreboard yet"}</small></button>`).join("")}
+</div>`);
+    $("#sw").onclick = home;
+    app.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => play(LEVELS.find((l) => l.id === b.dataset.l))));
+  }
+
+  function play(lv) {
+    frame.src = lv.file + "?player=" + encodeURIComponent(current.id);
+    playBox.style.display = "block";
+    document.body.style.overflow = "hidden";
+  }
+  document.getElementById("backBtn").addEventListener("click", () => {
+    playBox.style.display = "none";
+    frame.src = "about:blank";
+    document.body.style.overflow = "";
+    flush();
+    if (current) showLevels(current); else home();
+  });
+
+  /* ---------- scoreboard ---------- */
+  async function showBoard() {
+    const period = state.boardPeriod;
+    render(`
+<div class="row spread"><h1>🏆 Scoreboard</h1><button class="ghost small" id="bk">Back</button></div>
+<div class="tabs">${PERIODS.map(([k, t]) => `<button data-t="${k}" class="${k === period ? "on" : ""}">${t}</button>`).join("")}</div>
+<div class="card" id="bd"><p class="mut">Loading…</p></div>
+<p class="mut">One point for each word read correctly. ${period === "week" ? "The week starts on Monday." : ""}</p>`);
+    $("#bk").onclick = () => (current ? showLevels(current) : home());
+    app.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => ((state.boardPeriod = b.dataset.t), showBoard())));
+    await flush();
+    try {
+      if (!players.length) await loadPlayers();
+      const since = periodStart(period);
+      const { data, error } = await sb.rpc("family_points", { since: since ? since.toISOString() : null });
+      if (error) throw error;
+      const pts = new Map((data || []).map((r) => [r.player_id, r]));
+      const rows = players.filter((p) => p.on_scoreboard).map((p) => ({ p, points: Number((pts.get(p.id) || {}).points || 0), tried: Number((pts.get(p.id) || {}).tried || 0) }));
+      rows.sort((a, b) => b.points - a.points || a.p.name.localeCompare(b.p.name));
+      let rank = 0, last = null;
+      $("#bd").innerHTML = rows.length
+        ? `<table><tr><th></th><th>Player</th><th class="num">Points</th></tr>${rows.map((r, i) => { if (r.points !== last) { rank = i + 1; last = r.points; } return `<tr><td class="rank">${r.points ? (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank) : ""}</td><td>${esc(r.p.name)}</td><td class="num"><b>${r.points}</b></td></tr>`; }).join("")}</table>`
+        : `<p class="mut">No one is on the scoreboard. A parent can turn players on in the parent screen.</p>`;
+    } catch (e) { $("#bd").innerHTML = `<p class="err">${esc(friendly(e))}</p>`; }
+  }
+
+  /* ---------- parent screen ---------- */
+  function showGate() {
+    render(`
+<div class="row spread"><h1>Parent screen</h1><button class="ghost small" id="bk">Back</button></div>
+<div class="card"><form id="gf"><label for="gp">Enter your password to open the parent screen</label><input id="gp" type="password" autocomplete="current-password" required><p class="err" id="ge"></p><button type="submit">Open</button></form></div>`);
+    $("#bk").onclick = home;
+    $("#gf").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { error } = await sb.auth.signInWithPassword({ email: session.user.email, password: $("#gp").value });
+      if (error) { $("#ge").textContent = friendly(error); return; }
+      parentUnlocked = true;
+      showParent();
+    });
+  }
+
+  async function showParent(first) {
+    if (first) parentUnlocked = true;
+    try { await loadPlayers(); } catch (e) { render(`<p class="err">${esc(friendly(e))}</p>`); return; }
+    render(`
+<div class="row spread"><h1>Parent screen</h1>${players.length ? `<button class="ghost small" id="bk">Done</button>` : `<button class="ghost small" id="out">Log out</button>`}</div>
+${first && !players.length ? `<p>Welcome! Add the people who will play. Children are on the scoreboard and parents are off, unless you change it below.</p>` : ""}
+<div class="card">
+  <h2 style="margin-top:0">Players</h2>
+  <div id="plist">${players.map(playerRow).join("") || `<p class="mut">No players yet.</p>`}</div>
+  <form id="addf" style="margin-top:12px">
+    <label for="nn">Add a player (first name or nickname)</label>
+    <div class="row"><input id="nn" type="text" maxlength="20" autocomplete="off" style="flex:1;min-width:160px"><button type="submit" data-kind="child">Add child</button><button type="submit" class="ghost" data-kind="parent">Add parent</button></div>
+    <p class="err" id="ae"></p>
+  </form>
+  <p class="mut">The switch puts a player on or off the family scoreboard. Players who are off still get their words saved for the breakdown below.</p>
+</div>
+${players.length ? `<div class="card" id="brk"></div>` : ""}
+${players.length ? `<button class="ghost" id="out2">Log out</button>` : ""}`);
+    if ($("#bk")) $("#bk").onclick = home;
+    [$("#out"), $("#out2")].forEach((b) => b && (b.onclick = async () => { await flush(); parentUnlocked = false; await sb.auth.signOut(); }));
+    app.querySelectorAll("[data-sw]").forEach((cb) => cb.addEventListener("change", async () => {
+      const { error } = await sb.from("players").update({ on_scoreboard: cb.checked }).eq("id", cb.dataset.sw);
+      if (error) { cb.checked = !cb.checked; alert(friendly(error)); } else { const p = players.find((x) => x.id === cb.dataset.sw); if (p) p.on_scoreboard = cb.checked; }
+    }));
+    app.querySelectorAll("[data-rn]").forEach((b) => b.addEventListener("click", async () => {
+      const p = players.find((x) => x.id === b.dataset.rn);
+      const nm = cleanName(prompt("New name for " + p.name, p.name));
+      if (!nm || nm === p.name) return;
+      if (!validName(nm)) return alert("Use letters only, up to 20.");
+      const { error } = await sb.from("players").update({ name: nm }).eq("id", p.id);
+      if (error) alert(error.code === "23505" ? "That name is already used in your family." : friendly(error)); else showParent();
+    }));
+    app.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", async () => {
+      const p = players.find((x) => x.id === b.dataset.rm);
+      if (!confirm("Remove " + p.name + " and all their scores? This can't be undone.")) return;
+      const { error } = await sb.from("players").delete().eq("id", p.id);
+      if (error) alert(friendly(error)); else { if (state.breakdownPlayer === p.id) state.breakdownPlayer = null; showParent(); }
+    }));
+    $("#addf").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const kind = (e.submitter && e.submitter.dataset.kind) || "child";
+      const nm = cleanName($("#nn").value), ae = $("#ae");
+      if (!validName(nm)) { ae.textContent = "Type a first name or nickname, letters only, up to 20."; return; }
+      const isParent = kind === "parent";
+      const { error } = await sb.from("players").insert({ name: nm, is_parent: isParent, on_scoreboard: !isParent });
+      if (error) { ae.textContent = error.code === "23505" ? "That name is already used in your family." : /up to 10/.test(error.message) ? "A family can have up to 10 players." : friendly(error); return; }
+      showParent();
+    });
+    if (players.length) showBreakdown();
+  }
+
+  function playerRow(p) {
+    return `<div class="prow"><span class="nm">${esc(p.name)}${p.is_parent ? ' <span class="mut">(parent)</span>' : ""}</span>
+<label class="switch" title="On the scoreboard"><input type="checkbox" data-sw="${p.id}" ${p.on_scoreboard ? "checked" : ""} aria-label="${esc(p.name)} on the scoreboard"><span></span></label>
+<button class="ghost small" data-rn="${p.id}">Rename</button><button class="danger small" data-rm="${p.id}">Remove</button></div>`;
+  }
+
+  async function showBreakdown() {
+    const box = $("#brk");
+    if (!box) return;
+    if (!state.breakdownPlayer || !players.some((p) => p.id === state.breakdownPlayer)) state.breakdownPlayer = (players.find((p) => !p.is_parent) || players[0]).id;
+    const pid = state.breakdownPlayer, per = state.breakdownPeriod;
+    box.innerHTML = `
+<h2 style="margin-top:0">How each player is doing</h2>
+<div class="tabs" style="flex-wrap:wrap">${players.map((p) => `<button data-bp="${p.id}" class="${p.id === pid ? "on" : ""}" style="flex:0 1 auto">${esc(p.name)}</button>`).join("")}</div>
+<h2>Words to practise</h2><div id="pw"><p class="mut">Loading…</p></div>
+<h2>Points by game</h2>
+<div class="tabs">${PERIODS.map(([k, t]) => `<button data-bt="${k}" class="${k === per ? "on" : ""}">${t}</button>`).join("")}</div>
+<div id="bg"><p class="mut">Loading…</p></div>`;
+    box.querySelectorAll("[data-bp]").forEach((b) => b.addEventListener("click", () => ((state.breakdownPlayer = b.dataset.bp), showBreakdown())));
+    box.querySelectorAll("[data-bt]").forEach((b) => b.addEventListener("click", () => ((state.breakdownPeriod = b.dataset.bt), showBreakdown())));
+    await flush();
+    const since = periodStart(per);
+    const [w, g] = await Promise.all([
+      sb.rpc("practice_words", { p_player: pid, max_words: 12 }),
+      sb.rpc("points_by_game", { p_player: pid, since: since ? since.toISOString() : null }),
+    ]);
+    const pw = box.querySelector("#pw"), bg = box.querySelector("#bg");
+    if (w.error) pw.innerHTML = `<p class="err">${esc(friendly(w.error))}</p>`;
+    else if (!(w.data || []).length) pw.innerHTML = `<p class="mut">Nothing to practise yet. Words they miss or need help with will show here.</p>`;
+    else pw.innerHTML = `<p class="mut">The words they missed or needed help with most, hardest first.</p><div class="chips">${w.data.map((r) => `<span class="chip">${esc(r.word)}<small>${missText(r)}</small></span>`).join("")}</div>`;
+    if (g.error) bg.innerHTML = `<p class="err">${esc(friendly(g.error))}</p>`;
+    else if (!(g.data || []).length) bg.innerHTML = `<p class="mut">No games played in this period.</p>`;
+    else bg.innerHTML = `<table><tr><th>Game</th><th class="num">Points</th><th class="num">Words tried</th><th class="num">Right</th></tr>${g.data.map((r) => { const pts = Number(r.points), tr = Number(r.tried); return `<tr><td>${esc(gameName(r.game))}<div class="mut" style="font-size:13px">${esc((LEVELS.find((l) => l.id === r.level) || {}).name || r.level)}</div></td><td class="num"><b>${pts}</b></td><td class="num">${tr}</td><td class="num">${tr ? Math.round((pts / tr) * 100) : 0}%</td></tr>`; }).join("")}</table>`;
+  }
+  function missText(r) {
+    const parts = [];
+    if (Number(r.missed)) parts.push("missed " + r.missed);
+    if (Number(r.helped)) parts.push("help " + r.helped);
+    if (Number(r.read)) parts.push("right " + r.read);
+    return esc(parts.join(" · "));
+  }
+
+  /* ---------- start ---------- */
+  if (!sb || /SUPABASE_/.test(CFG.supabaseUrl || "SUPABASE_")) {
+    render(`<h1>Reading Quest</h1><p class="err">The site isn't connected to its database yet.</p>`);
+    return;
+  }
+  let recovering = /type=recovery/.test(location.hash);
+  sb.auth.onAuthStateChange((ev, s) => {
+    const was = session && session.user && session.user.id;
+    session = s;
+    if (ev === "PASSWORD_RECOVERY") { recovering = true; return showNewPassword(); }
+    if (recovering && s) return;
+    if (!s) { players = []; current = null; parentUnlocked = false; return showAuth(); }
+    if (ev === "SIGNED_IN" && was === s.user.id) return; // a password re-check, not a new login
+    if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") { flush(); home(); }
+  });
+})();
+</script>
+</body>
+</html>
