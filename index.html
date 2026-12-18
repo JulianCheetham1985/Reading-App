@@ -1,430 +1,592 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NZ">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Reading Quest</title>
+<script>
+/* If a sign-in, confirmation or password-reset link lands here, pass it straight on to the family app. */
+(function () {
+  var h = location.hash, q = location.search;
+  if (/(access_token|refresh_token|error_description|type=recovery|type=signup)=?/.test(h) || /[?&](code|token_hash|error)=/.test(q)) {
+    location.replace("app.html" + q + h);
+  }
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reading Quest · Reading games kids want to play</title>
+<meta name="claude:search" content="Home page for Reading Quest, a set of browser reading games for kids with a family scoreboard. Visitors read about the five game worlds, how parents and kids use it, and the privacy promise, then sign up or log in. Bright golden-hour landscape illustration, floating word cards and an interactive example scoreboard.">
+<meta name="description" content="Five game worlds where every word is read aloud. Kids read their way through races, mazes and missions, and parents see the progress on a family scoreboard.">
+<meta name="theme-color" content="#f6efe2">
+<meta property="og:title" content="Reading Quest">
+<meta property="og:description" content="Reading games kids want to play, with a family scoreboard for parents.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Lexend:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0f1720;--card:#17222e;--line:#2a3a4a;--ink:#eef3f7;--mut:#9fb0bf;--acc:#14b8a6;--acc2:#f59e0b;--bad:#f87171}
+:root{
+  --paper:oklch(96.6% 0.018 82);
+  --paper-2:oklch(93.5% 0.028 80);
+  --ink:oklch(25% 0.035 158);
+  --ink-2:oklch(41% 0.03 158);
+  --line:oklch(86% 0.025 80);
+  --forest:oklch(30% 0.05 158);
+  --forest-2:oklch(37% 0.055 160);
+  --amber:oklch(83% 0.155 80);
+  --amber-2:oklch(76% 0.16 70);
+  --ember:oklch(66% 0.19 42);
+  --teal:oklch(55% 0.1 182);
+  --teal-soft:oklch(88% 0.06 180);
+  --cream-on-dark:oklch(95% 0.02 85);
+  --mut-on-dark:oklch(78% 0.03 150);
+  --display:"Unbounded",system-ui,sans-serif;
+  --body:"Lexend",system-ui,sans-serif;
+  --space-xs:4px;--space-sm:8px;--space-md:16px;--space-lg:24px;--space-xl:32px;--space-2xl:48px;--space-3xl:64px;--space-4xl:96px;
+  --ease:cubic-bezier(.22,1,.36,1);
+  --radius:22px;
+}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:760px;margin:0 auto;padding:18px 16px 40px}
-h1{font-size:26px;margin:6px 0 4px}h2{font-size:20px;margin:18px 0 8px}
-p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:12px 0}
-label{display:block;margin:10px 0 4px;font-size:15px;color:var(--mut)}
-input[type=email],input[type=password],input[type=text]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b121a;color:var(--ink);font-size:17px}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:var(--acc);color:#04201d;font-weight:650;min-height:46px}
-button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-button.small{padding:8px 12px;min-height:38px;font-size:15px}
-button.danger{background:transparent;color:var(--bad);border:1px solid #5b2a2a}
-button:disabled{opacity:.5;cursor:default}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.spread{justify-content:space-between}
-.tabs{display:flex;gap:6px;margin:8px 0 12px}
-.tabs button{background:transparent;color:var(--mut);border:1px solid var(--line);flex:1}
-.tabs button.on{background:var(--acc);color:#04201d;border-color:var(--acc)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 12px;text-align:center;color:var(--ink);font-size:20px;font-weight:700;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.tile .av{width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:#04201d}
-.tile small{font-size:13px;color:var(--mut);font-weight:500}
-.err{color:var(--bad);min-height:1.2em;font-size:15px}
-.ok{color:var(--acc)}
-table{width:100%;border-collapse:collapse}
-td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--mut);font-weight:600;font-size:14px}
-td.num,th.num{text-align:right}
-.rank{width:34px;font-weight:700;color:var(--acc2)}
-.switch{position:relative;width:52px;height:30px;flex:none}
-.switch input{opacity:0;width:0;height:0}
-.switch span{position:absolute;inset:0;background:#33414f;border-radius:30px;transition:.2s}
-.switch span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
-.switch input:checked+span{background:var(--acc)}
-.switch input:checked+span:before{transform:translateX(22px)}
-.prow{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.prow .nm{flex:1;min-width:120px;font-weight:650}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:#0b121a;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:18px;font-weight:650}
-.chip small{color:var(--mut);font-weight:500;font-size:13px;margin-left:6px}
-#play{position:fixed;inset:0;background:#000;display:none;z-index:10}
-#play iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-#play .back{position:absolute;left:10px;top:10px;z-index:2;background:rgba(15,23,32,.85);color:#fff;border:1px solid #445;padding:8px 14px;min-height:40px;font-size:15px}
-.hide{display:none!important}
-.levels .tile{font-size:18px;min-height:110px}
-.levels .tile small{font-size:14px}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.6 var(--body);overflow-x:hidden}
+img,svg{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.03em;line-height:1.04;margin:0}
+p{margin:0}
+.wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+.eyebrow{font:600 16px/1.2 var(--body);color:var(--teal)}
+.lede{font-size:clamp(17px,1.4vw,20px);color:var(--ink-2);max-width:56ch}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:600 17px/1 var(--body);text-decoration:none;border-radius:999px;padding:16px 26px;min-height:54px;border:2px solid transparent;cursor:pointer;transition:transform .35s var(--ease),box-shadow .35s var(--ease),background-color .2s}
+.btn:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.btn-primary{background:var(--amber);color:var(--ink);box-shadow:0 4px 0 var(--amber-2),0 14px 30px -12px oklch(60% 0.17 60 / .55)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--amber-2),0 20px 36px -14px oklch(60% 0.17 60 / .6)}
+.btn-primary:active{transform:translateY(2px);box-shadow:0 2px 0 var(--amber-2)}
+.btn-ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn-ghost:hover{background:var(--ink);color:var(--paper)}
+.btn-sm{padding:11px 18px;min-height:44px;font-size:15px}
+.btn .arrow{transition:transform .35s var(--ease)}
+.btn:hover .arrow{transform:translateX(4px)}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;background:color-mix(in oklch,var(--paper) 86%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-bottom-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:var(--space-lg);min-height:72px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 22px/1 var(--display);letter-spacing:-.02em}
+.brand svg{width:36px;height:36px}
+.nav-links{display:flex;gap:var(--space-lg);margin-left:auto;font-size:15px}
+.nav-links a{text-decoration:none;color:var(--ink-2)}
+.nav-links a:hover{color:var(--ink)}
+.nav-cta{display:flex;gap:var(--space-sm);align-items:center}
+@media (max-width:860px){.nav-links{display:none}.nav-cta{margin-left:auto}}
+@media (max-width:420px){.nav .brand span{display:none}}
+
+/* hero */
+.hero{padding:clamp(28px,5vw,72px) 0 var(--space-3xl);position:relative}
+.hero .wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:clamp(28px,5vw,72px);align-items:center}
+.hero h1{font-size:clamp(40px,5.4vw,78px);margin:18px 0 22px}
+.hero h1 .hl{position:relative;white-space:nowrap;color:var(--ember)}
+.hero h1 .hl svg{position:absolute;left:-2%;bottom:-.12em;width:104%;height:.32em;overflow:visible}
+.hero h1 .hl path{stroke:var(--amber);stroke-width:9;fill:none;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.2s .7s var(--ease) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.hero .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero .note{margin-top:18px;font-size:14px;color:var(--ink-2)}
+.hero .note b{font-weight:600;color:var(--ink)}
+#resume{display:none}
+.has-session #resume{display:inline-flex}
+
+.scene{position:relative;aspect-ratio:15/16;border-radius:32px;overflow:hidden;box-shadow:0 40px 80px -40px oklch(40% 0.1 50 / .55),0 0 0 1px oklch(80% 0.05 70 / .6);transform:rotate(1.2deg)}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%}
+.sun{transform-origin:center;animation:pulse 6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.82}}
+.water-line{animation:shimmer 5s ease-in-out infinite}
+@keyframes shimmer{50%{transform:translateX(14px)}}
+.bird{animation:fly 14s linear infinite}
+@keyframes fly{from{transform:translate(-80px,0)}to{transform:translate(700px,-60px)}}
+
+.chip{position:absolute;display:flex;align-items:center;gap:10px;background:oklch(98% 0.012 85 / .94);color:var(--ink);border-radius:16px;padding:10px 16px 10px 12px;font:600 clamp(16px,1.7vw,22px)/1 var(--body);box-shadow:0 14px 30px -12px oklch(25% 0.05 40 / .5);animation:bob 5s ease-in-out infinite}
+.chip .ico{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--teal-soft);flex:none}
+.chip .ico svg{width:16px;height:16px}
+.chip.c1{top:9%;left:7%;animation-delay:-1s}
+.chip.c2{top:27%;right:6%;animation-delay:-2.5s}
+.chip.c3{top:47%;left:11%;animation-delay:-.4s}
+.chip.say{bottom:9%;right:8%;background:var(--forest);color:var(--cream-on-dark);animation-delay:-3.2s}
+.chip.say .ico{background:var(--amber)}
+.chip .pts{position:absolute;right:-10px;top:-14px;background:var(--ember);color:var(--cream-on-dark);font:800 14px/1 var(--display);padding:6px 9px;border-radius:999px;animation:pop 3.2s var(--ease) infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+@keyframes pop{0%,55%{transform:scale(0);opacity:0}65%{transform:scale(1.15);opacity:1}80%{transform:scale(1)}100%{transform:scale(1) translateY(-14px);opacity:0}}
+
+@media (max-width:860px){
+  .hero .wrap{grid-template-columns:1fr}
+  .scene{aspect-ratio:5/4;transform:none;border-radius:26px}
+  .chip.c3{display:none}
+}
+
+/* trust strip */
+.strip{background:var(--forest);color:var(--cream-on-dark)}
+.strip ul{list-style:none;margin:0;padding:22px 0;display:flex;flex-wrap:wrap;gap:14px 40px;justify-content:space-between;font-size:15px}
+.strip li{display:flex;align-items:center;gap:10px}
+.strip li::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none}
+
+/* sections */
+section{padding:clamp(64px,9vw,128px) 0}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--space-xl);align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.sec-head h2{font-size:clamp(30px,3.8vw,54px);margin-top:14px}
+@media (max-width:860px){.sec-head{grid-template-columns:1fr}}
+
+/* worlds */
+.worlds{list-style:none;margin:0;padding:0;position:relative;display:grid;gap:clamp(20px,3vw,32px)}
+.world{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);border-radius:var(--radius);overflow:hidden;background:var(--paper-2);min-height:260px}
+.world:nth-child(even){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+.world:nth-child(even) .art{order:2}
+.world .art{position:relative;min-height:220px}
+.world .art svg{position:absolute;inset:0;width:100%;height:100%}
+.world .art .num{position:absolute;left:20px;top:16px;font:800 clamp(56px,7vw,96px)/1 var(--display);color:oklch(98% 0.01 85 / .9);text-shadow:0 4px 24px oklch(20% 0.05 40 / .35)}
+.world .txt{padding:clamp(24px,3.4vw,44px);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.world h3{font-size:clamp(24px,2.6vw,34px)}
+.world .what{color:var(--ink-2);max-width:48ch}
+.games{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;padding:0;list-style:none}
+.games li{font-size:14px;font-weight:500;padding:6px 12px;border-radius:999px;background:var(--paper);border:1px solid var(--line)}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;padding:5px 11px;border-radius:999px;background:var(--teal-soft);color:oklch(32% 0.07 185)}
+.tag.soft{background:oklch(90% 0.05 75);color:oklch(38% 0.08 60)}
+@media (max-width:760px){
+  .world,.world:nth-child(even){grid-template-columns:1fr}
+  .world:nth-child(even) .art{order:0}
+  .world .art{min-height:170px}
+}
+
+/* how it works */
+.how{background:var(--forest);color:var(--cream-on-dark);border-radius:clamp(28px,4vw,48px);margin-inline:clamp(8px,1.5vw,20px);position:relative;overflow:hidden}
+.how .eyebrow{color:var(--amber)}
+.how .lede{color:var(--mut-on-dark)}
+.how-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px)}
+.track h3{font-size:24px;display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.track h3 .pill{font:600 13px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;background:var(--amber);color:var(--ink);padding:7px 11px;border-radius:999px}
+.track.kids h3 .pill{background:var(--teal-soft);color:oklch(30% 0.07 185)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:22px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:52px 1fr;gap:16px;align-items:start;counter-increment:s}
+.steps li::before{content:counter(s);width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font:800 24px/1 var(--display);background:oklch(38% 0.055 160);color:var(--amber)}
+.track.kids .steps li::before{color:var(--teal-soft)}
+.steps b{display:block;font-weight:600;font-size:18px;margin-bottom:2px}
+.steps span{color:var(--mut-on-dark);font-size:16px}
+@media (max-width:860px){.how-grid{grid-template-columns:1fr}}
+
+/* parent view */
+.parent .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,88px);align-items:center}
+.parent h2{font-size:clamp(30px,3.8vw,54px);margin:14px 0 20px}
+.feat{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:18px}
+.feat li{display:grid;grid-template-columns:28px 1fr;gap:14px}
+.feat svg{width:28px;height:28px;color:var(--teal)}
+.feat b{font-weight:600}
+.feat p{color:var(--ink-2);font-size:16px}
+@media (max-width:860px){.parent .wrap{grid-template-columns:1fr}}
+
+.mock{background:oklch(22% 0.03 230);color:oklch(95% 0.01 230);border-radius:28px;padding:clamp(18px,2.6vw,28px);box-shadow:0 40px 80px -40px oklch(25% 0.06 230 / .7);position:relative}
+.mock .label{position:absolute;top:-14px;right:22px;background:var(--amber);color:var(--ink);font:600 12px/1 var(--body);letter-spacing:.08em;text-transform:uppercase;padding:8px 12px;border-radius:999px}
+.mock h4{font:800 24px/1.1 var(--display);margin:4px 0 14px}
+.mtabs{display:flex;gap:6px;margin-bottom:12px}
+.mtabs button{flex:1;font:500 14px/1 var(--body);padding:11px 6px;border-radius:12px;border:1px solid oklch(38% 0.03 230);background:transparent;color:oklch(78% 0.02 230);cursor:pointer;transition:background-color .2s,color .2s}
+.mtabs button[aria-selected=true]{background:oklch(70% 0.11 182);border-color:oklch(70% 0.11 182);color:oklch(20% 0.04 190)}
+.board{background:oklch(26% 0.03 230);border:1px solid oklch(34% 0.03 230);border-radius:18px;padding:6px 14px}
+.brow{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid oklch(33% 0.03 230)}
+.brow:last-child{border-bottom:0}
+.brow .medal{font-size:20px}
+.brow .bar{height:8px;border-radius:8px;background:oklch(34% 0.03 230);margin-top:6px;overflow:hidden}
+.brow .bar i{display:block;height:100%;border-radius:8px;background:oklch(72% 0.13 182);width:0;transition:width .9s var(--ease)}
+.brow .pts{font:800 22px/1 var(--display);font-variant-numeric:tabular-nums}
+.mgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.mcard{background:oklch(26% 0.03 230);border:1px solid oklch(34% 0.03 230);border-radius:18px;padding:14px}
+.mcard small{display:block;color:oklch(75% 0.02 230);font-size:13px;margin-bottom:10px}
+.mchips{display:flex;flex-wrap:wrap;gap:6px}
+.mchips span{background:oklch(20% 0.03 230);border:1px solid oklch(36% 0.03 230);border-radius:999px;padding:6px 11px;font-size:15px;font-weight:600}
+.msw{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:15px}
+.tog{width:44px;height:26px;border-radius:26px;background:oklch(40% 0.02 230);position:relative;border:0;cursor:pointer;flex:none;transition:background-color .25s}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:oklch(97% 0.005 230);transition:transform .3s var(--ease)}
+.tog[aria-checked=true]{background:oklch(70% 0.11 182)}
+.tog[aria-checked=true]::after{transform:translateX(18px)}
+@media (max-width:480px){.mgrid{grid-template-columns:1fr}}
+
+/* privacy */
+.privacy{padding-top:0}
+.priv{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);padding:clamp(28px,4vw,56px);border-radius:var(--radius);border:1px solid var(--line);background:linear-gradient(160deg,var(--paper-2),var(--paper))}
+.priv h2{font-size:clamp(30px,3.4vw,44px);margin-top:12px}
+.priv-cols{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.priv-cols h3{font:600 15px/1.3 var(--body);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;color:var(--ink-2)}
+.priv-cols ul{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:16px}
+.priv-cols li{display:flex;gap:10px}
+.priv-cols .yes li::before{content:"✓";color:var(--teal);font-weight:700}
+.priv-cols .no li::before{content:"✕";color:var(--ember);font-weight:700}
+@media (max-width:860px){.priv{grid-template-columns:1fr}}
+@media (max-width:480px){.priv-cols{grid-template-columns:1fr}}
+
+/* final cta */
+.final{text-align:left;padding-bottom:clamp(48px,6vw,80px)}
+.final-card{position:relative;overflow:hidden;border-radius:clamp(28px,4vw,48px);padding:clamp(36px,6vw,80px);background:var(--ember);color:oklch(98% 0.01 60)}
+.final-card h2{font-size:clamp(34px,5vw,68px);max-width:14ch}
+.final-card p{margin-top:18px;max-width:46ch;font-size:18px;color:oklch(96% 0.03 60)}
+.final-card .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px;position:relative;z-index:1}
+.final-card .btn-primary{background:oklch(97% 0.015 85);box-shadow:0 4px 0 oklch(80% 0.05 60)}
+.final-card .btn-ghost{border-color:oklch(98% 0.01 60);color:oklch(98% 0.01 60)}
+.final-card .btn-ghost:hover{background:oklch(98% 0.01 60);color:var(--ember)}
+.final-card .deco{position:absolute;right:-40px;bottom:-60px;width:min(520px,70%);opacity:.95;pointer-events:none}
+@media (max-width:640px){.final-card .deco{opacity:.35}}
+
+footer{padding:28px 0 48px;color:var(--ink-2);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.in{opacity:1;transform:none}
+.js-off .rv{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .rv{opacity:1;transform:none}
+  .hero h1 .hl path{stroke-dashoffset:0}
+  html{scroll-behavior:auto}
+}
 </style>
 </head>
-<body>
-<main id="app"><p class="mut">Loading…</p></main>
-<div id="play"><button class="back" id="backBtn">◀ Back</button><iframe id="frame" title="Game" allow="microphone; autoplay"></iframe></div>
+<body class="js-off">
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Reading Quest home">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1f3a2c"/><circle cx="40" cy="26" r="10" fill="#fbbf24"/><path d="M6 50 22 30l9 10 8-8 19 18z" fill="#f97316"/><path d="M6 50 18 40l8 6 10-6 22 10v8H6z" fill="#2dd4bf"/></svg>
+      <span>Reading Quest</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a href="#worlds">The worlds</a>
+      <a href="#how">How it works</a>
+      <a href="#parents">For parents</a>
+      <a href="#privacy">Privacy</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-ghost btn-sm" href="app.html?mode=login">Log in</a>
+      <a class="btn btn-primary btn-sm" href="app.html?mode=signup">Sign up</a>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv">Reading games for kids</p>
+      <h1 id="hero-title" class="rv">Reading practice they’ll <span class="hl">ask for<svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M4 22 C 70 6, 160 4, 296 14"/></svg></span>.</h1>
+      <p class="lede rv">Race, fly, climb and code through five game worlds where every word is read aloud. Built with struggling and dyslexic readers in mind, with a family scoreboard so you can see the words they’re getting right.</p>
+      <div class="ctas rv">
+        <a class="btn btn-primary" href="app.html?mode=signup">Create a family account <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="app.html?mode=login">Log in</a>
+        <a class="btn btn-ghost" id="resume" href="app.html">Back to the game</a>
+      </div>
+      <p class="note rv"><b>Parents sign up.</b> Kids don’t need an email. They just tap their name and play.</p>
+    </div>
+
+    <div class="scene rv" role="img" aria-label="A golden-hour valley with red rock ridges, a harbour and floating word cards">
+      <svg viewBox="0 0 600 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffcf7a"/><stop offset=".45" stop-color="#ff9e66"/><stop offset=".75" stop-color="#f27a62"/><stop offset="1" stop-color="#d9606a"/>
+          </linearGradient>
+          <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset=".4" stop-color="#ffe3a0" stop-opacity=".5"/><stop offset="1" stop-color="#ffd08a" stop-opacity="0"/></radialGradient>
+          <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f8e93"/><stop offset="1" stop-color="#1d4f5c"/></linearGradient>
+        </defs>
+        <rect width="600" height="640" fill="url(#sky)"/>
+        <circle class="sun" cx="400" cy="250" r="190" fill="url(#glow)"/>
+        <circle cx="400" cy="250" r="62" fill="#fff1c2"/>
+        <g class="bird" fill="none" stroke="#7a3b3b" stroke-width="3" stroke-linecap="round"><path d="M60 140 q10 -10 20 0 q10 -10 20 0"/><path d="M110 120 q7 -7 14 0 q7 -7 14 0"/></g>
+        <!-- far ridges -->
+        <polygon points="0,360 70,300 130,330 210,262 280,318 350,280 430,322 520,270 600,310 600,420 0,420" fill="#c9746e"/>
+        <polygon points="210,262 250,300 280,318 230,330" fill="#b8615f"/>
+        <polygon points="520,270 560,300 600,310 600,340 540,320" fill="#b8615f"/>
+        <!-- red rock -->
+        <polygon points="0,400 60,350 120,372 180,320 250,382 320,350 380,390 450,336 520,380 600,350 600,470 0,470" fill="#b2473b"/>
+        <polygon points="180,320 215,352 250,382 200,392 160,360" fill="#9c3b33"/>
+        <polygon points="450,336 485,360 520,380 470,392 430,370" fill="#9c3b33"/>
+        <polygon points="60,350 90,365 120,372 80,385" fill="#c9584a"/>
+        <!-- sea -->
+        <rect y="455" width="600" height="185" fill="url(#sea)"/>
+        <g class="water-line" stroke="#ffd59a" stroke-width="4" stroke-linecap="round" opacity=".75">
+          <path d="M330 480 h90"/><path d="M360 500 h120"/><path d="M300 522 h70"/><path d="M420 540 h60"/>
+        </g>
+        <!-- near forest hill -->
+        <polygon points="0,470 80,430 150,452 230,410 300,470 300,640 0,640" fill="#2f5a3e"/>
+        <polygon points="80,430 120,450 150,452 100,470" fill="#3b6e4b"/>
+        <polygon points="230,410 265,440 300,470 240,465" fill="#244a33"/>
+        <polygon points="0,520 120,500 210,540 260,640 0,640" fill="#1f4030"/>
+        <!-- ferns / trees -->
+        <g fill="#183326">
+          <polygon points="40,470 52,430 64,470"/><polygon points="70,462 84,416 98,462"/><polygon points="180,452 192,414 204,452"/><polygon points="205,446 216,410 227,446"/>
+        </g>
+        <!-- little boat -->
+        <g transform="translate(450 560)"><polygon points="-34,0 34,0 22,16 -22,16" fill="#f4efe6"/><polygon points="0,-46 0,-2 30,-2" fill="#fbbf24"/><rect x="-2" y="-48" width="3" height="48" fill="#3a2a22"/></g>
+        <!-- stars appearing in the top left -->
+        <g fill="#fff6d6"><circle cx="70" cy="60" r="2.5"/><circle cx="140" cy="40" r="2"/><circle cx="230" cy="70" r="2.2"/></g>
+      </svg>
+      <div class="chip c1"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#0f5e56" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#0f5e56"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg></span>splash</div>
+      <div class="chip c2"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#0f5e56" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#0f5e56"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span>adventure</div>
+      <div class="chip c3"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#0f5e56" stroke-width="2.4" stroke-linecap="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#0f5e56"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></span>happiest</div>
+      <div class="chip say"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1d2b22" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#1d2b22"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></span>Say it: “through”<span class="pts" aria-hidden="true">+1</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="strip">
+  <ul class="wrap">
+    <li>Every word read aloud</li>
+    <li>Say it back with the microphone</li>
+    <li>Up to 10 players per family</li>
+    <li>No child emails or photos</li>
+    <li>Plays in the browser, nothing to install</li>
+  </ul>
+</div>
+
+<section id="worlds" aria-labelledby="worlds-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv">Five worlds, one quest</p>
+        <h2 id="worlds-title" class="rv">Each world is a step up in reading.</h2>
+      </div>
+      <p class="lede rv">Kids start with two-syllable words and work up to long words and whole sentences. The games keep their hands busy while the words do the teaching.</p>
+    </div>
+
+    <ol class="worlds">
+      <li class="world rv">
+        <div class="art" style="background:linear-gradient(180deg,#ffd27e,#f59e6b)">
+          <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="290" cy="90" r="34" fill="#fff1c2"/><polygon points="0,170 90,110 170,150 250,100 330,150 400,120 400,240 0,240" fill="#4f8a5b"/><polygon points="0,200 110,160 220,200 300,170 400,200 400,240 0,240" fill="#2f5a3e"/><g fill="#1f4030"><polygon points="60,200 72,150 84,200"/><polygon points="90,196 104,140 118,196"/><polygon points="300,196 312,150 324,196"/></g></svg>
+          <span class="num">1</span>
+        </div>
+        <div class="txt">
+          <span class="tag soft">Practice world · not on the scoreboard yet</span>
+          <h3>Fern Valley</h3>
+          <p class="what">A 3D island at golden hour. Two-syllable words and compound words, with pictures and plenty of time.</p>
+          <ul class="games"><li>Cave syllable run</li><li>Platform run</li><li>Spelling kart race</li></ul>
+        </div>
+      </li>
+      <li class="world rv">
+        <div class="art" style="background:linear-gradient(180deg,#ffb27a,#e0644e)">
+          <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><polygon points="0,150 60,90 110,120 170,60 240,130 300,80 360,120 400,100 400,240 0,240" fill="#b2473b"/><polygon points="170,60 205,95 240,130 190,140" fill="#8f362e"/><polygon points="300,80 330,100 360,120 320,130" fill="#8f362e"/><polygon points="0,200 400,180 400,240 0,240" fill="#7d3a2a"/><path d="M0 214 C 120 196, 260 230, 400 206" stroke="#f4c27a" stroke-width="6" fill="none" stroke-dasharray="18 14"/></svg>
+          <span class="num">2</span>
+        </div>
+        <div class="txt">
+          <span class="tag">Counts on the scoreboard</span>
+          <h3>Redrock Ridge</h3>
+          <p class="what">Blends and digraphs like spl, shr, thr and tch, vowel teams and magic e. No pictures, faster turns.</p>
+          <ul class="games"><li>Ridge Rally</li><li>Quarry Word Hunt</li><li>Letter Drop</li></ul>
+        </div>
+      </li>
+      <li class="world rv">
+        <div class="art" style="background:linear-gradient(180deg,#1d2a55,#3d4f8f 70%,#f0906a)">
+          <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#fff6d6"><circle cx="40" cy="30" r="2"/><circle cx="120" cy="60" r="1.6"/><circle cx="200" cy="24" r="2.2"/><circle cx="270" cy="70" r="1.8"/><circle cx="350" cy="36" r="2"/><circle cx="320" cy="110" r="1.4"/></g><path d="M300 40 l40 -26" stroke="#fff6d6" stroke-width="2.5" stroke-linecap="round"/><polygon points="0,170 80,140 150,160 230,130 320,160 400,145 400,190 0,190" fill="#2a3561"/><rect y="186" width="400" height="54" fill="#22476a"/><g transform="translate(110 186)"><polygon points="-30,0 30,0 20,12 -20,12" fill="#f4efe6"/><rect x="-2" y="-40" width="3" height="40" fill="#f4efe6"/><polygon points="1,-38 1,-4 24,-4" fill="#fbbf24"/></g><g transform="translate(300 120) rotate(-30)"><rect x="-6" y="-24" width="12" height="40" rx="6" fill="#f4efe6"/><polygon points="-6,10 -14,22 -6,18" fill="#f97316"/><polygon points="6,10 14,22 6,18" fill="#f97316"/></g></svg>
+          <span class="num">3</span>
+        </div>
+        <div class="txt">
+          <span class="tag">Counts on the scoreboard</span>
+          <h3>Starfall Harbour</h3>
+          <p class="what">Longer words with -tion, -ture and -ous, words that look or sound alike, and short sentences to finish.</p>
+          <ul class="games"><li>Canyon Jet</li><li>Star Code</li><li>Rocket Run</li></ul>
+        </div>
+      </li>
+      <li class="world rv">
+        <div class="art" style="background:linear-gradient(180deg,#3a1f5c,#8a3b7a 65%,#f07a5c)">
+          <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="#24123d"><rect x="10" y="110" width="44" height="130"/><rect x="60" y="80" width="36" height="160"/><rect x="104" y="130" width="50" height="110"/><rect x="250" y="96" width="40" height="144"/><rect x="296" y="60" width="44" height="180"/><rect x="346" y="120" width="54" height="120"/></g><rect x="150" y="70" width="104" height="70" rx="6" fill="#fbbf24"/><rect x="158" y="78" width="88" height="54" rx="3" fill="#2a1747"/><polygon points="196,92 196,118 218,105" fill="#fbbf24"/><rect x="198" y="140" width="8" height="100" fill="#24123d"/><g fill="#ffd59a"><rect x="70" y="96" width="6" height="8"/><rect x="82" y="120" width="6" height="8"/><rect x="306" y="80" width="6" height="8"/><rect x="320" y="110" width="6" height="8"/><rect x="262" y="120" width="6" height="8"/></g></svg>
+          <span class="num">4</span>
+        </div>
+        <div class="txt">
+          <span class="tag">Counts on the scoreboard</span>
+          <h3>Big Screen City</h3>
+          <p class="what">A movie-poster world. Adding endings (running, racing, happiest) and the joining words kids trip on, like because, through and until.</p>
+          <ul class="games"><li>Kingfisher Flight</li><li>City Dash</li><li>Wild Board</li><li>Gecko’s Climb</li><li>Sparkbot Workshop</li></ul>
+        </div>
+      </li>
+      <li class="world rv">
+        <div class="art" style="background:linear-gradient(180deg,#0f3b3a,#14695f)">
+          <svg viewBox="0 0 400 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="square" opacity=".9"><path d="M40 60h80v40h-40v40h80"/><path d="M240 40v60h60v60h-40"/><path d="M320 200h-120v-40"/></g><circle cx="200" cy="140" r="12" fill="#fbbf24"/><g fill="#f97316"><rect x="300" y="36" width="22" height="22"/><rect x="60" y="170" width="22" height="22"/></g><g fill="#f4efe6" opacity=".85"><rect x="150" y="30" width="10" height="10"/><rect x="340" y="140" width="10" height="10"/></g></svg>
+          <span class="num">★</span>
+        </div>
+        <div class="txt">
+          <span class="tag">Counts on the scoreboard</span>
+          <h3>The Arcade</h3>
+          <p class="what">Bonus games for a quick round after school: a glowing maze, a quiz battle and a sky fort showdown, all played with words.</p>
+          <ul class="games"><li>Glow Maze</li><li>Quiz Raid</li><li>Sky Forts</li></ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <p class="eyebrow rv">How it works</p>
+        <h2 id="how-title" class="rv">Two minutes to set up. Then it’s theirs.</h2>
+      </div>
+      <p class="lede rv">One family account holds everyone. Kids never see a login screen, and the parent tools stay behind your password.</p>
+    </div>
+    <div class="how-grid">
+      <div class="track rv">
+        <h3><span class="pill">Parents</span> Set it up once</h3>
+        <ol class="steps">
+          <li><div><b>Sign up with your email</b><span>Confirm it from the link we send, and you’re in.</span></div></li>
+          <li><div><b>Add your players</b><span>First names or nicknames only, up to 10 per family. Add yourself too if you want to play.</span></div></li>
+          <li><div><b>Choose who’s on the scoreboard</b><span>Each player has an on/off switch, so a younger sibling or a grown-up can play without being ranked.</span></div></li>
+        </ol>
+      </div>
+      <div class="track kids rv">
+        <h3><span class="pill">Kids</span> Tap and play</h3>
+        <ol class="steps">
+          <li><div><b>Tap your name</b><span>“Who’s playing?” shows a big button for each player. No passwords to remember.</span></div></li>
+          <li><div><b>Pick a world</b><span>Start in Fern Valley, then move up through the levels or jump into the Arcade.</span></div></li>
+          <li><div><b>Read to win</b><span>Hear the word, find it, spell it, say it. Every word read right is a point.</span></div></li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="parent" id="parents" aria-labelledby="parents-title">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow rv">For parents</p>
+      <h2 id="parents-title" class="rv">See exactly which words need work.</h2>
+      <p class="lede rv">Scores are more than bragging rights. Behind your password, the parent screen shows each player’s progress word by word.</p>
+      <ul class="feat">
+        <li class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 6h3v2a3 3 0 0 1-3 3M7 6H4v2a3 3 0 0 0 3 3"/></svg><div><b>Family scoreboard</b><p>One point for each word read correctly, for this week, this month or all time. Weeks start on Monday.</p></div></li>
+        <li class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM8 7h6M8 11h6"/></svg><div><b>Words to practise</b><p>The words each child missed or needed help with most, hardest first. Handy for a few minutes at the kitchen table.</p></div></li>
+        <li class="rv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div><b>Points by game</b><p>Words tried, words right and the percentage for every game, so you can see where they shine.</p></div></li>
+      </ul>
+    </div>
+
+    <div class="mock rv" aria-label="Example of the scoreboard and parent screen">
+      <span class="label">Example</span>
+      <h4>🏆 Scoreboard</h4>
+      <div class="mtabs" role="tablist" aria-label="Scoreboard period">
+        <button role="tab" aria-selected="true" data-p="week">This week</button>
+        <button role="tab" aria-selected="false" data-p="month">This month</button>
+        <button role="tab" aria-selected="false" data-p="all">All time</button>
+      </div>
+      <div class="board" id="board" aria-live="polite"></div>
+      <div class="mgrid">
+        <div class="mcard"><small>Words to practise · Aria</small><div class="mchips"><span>through</span><span>because</span><span>station</span><span>carried</span></div></div>
+        <div class="mcard"><small>On the scoreboard</small>
+          <div class="msw">Aria <button class="tog" role="switch" aria-checked="true" aria-label="Aria on the scoreboard" data-n="Aria"></button></div>
+          <div class="msw">Tama <button class="tog" role="switch" aria-checked="true" aria-label="Tama on the scoreboard" data-n="Tama"></button></div>
+          <div class="msw">Mum <button class="tog" role="switch" aria-checked="false" aria-label="Mum on the scoreboard" data-n="Mum"></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="privacy" id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap">
+    <div class="priv rv">
+      <div>
+        <p class="eyebrow">Privacy</p>
+        <h2 id="privacy-title">Only your family sees your family.</h2>
+        <p class="lede" style="margin-top:14px">We keep the least we need to run the scoreboard. You can remove a player and all their scores at any time from the parent screen.</p>
+      </div>
+      <div class="priv-cols">
+        <div class="yes"><h3>What we store</h3><ul><li>Your email and login</li><li>Each player’s first name or nickname</li><li>Which words they read, and when</li></ul></div>
+        <div class="no"><h3>What we don’t</h3><ul><li>Child email addresses</li><li>Photos</li><li>Home addresses</li><li>Ages</li></ul></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="final-title">
+  <div class="wrap">
+    <div class="final-card rv">
+      <svg class="deco" viewBox="0 0 520 400" aria-hidden="true"><circle cx="360" cy="150" r="80" fill="#ffd27e"/><polygon points="0,400 120,250 200,310 300,200 420,300 520,240 520,400" fill="#b2473b"/><polygon points="0,400 160,330 280,380 400,330 520,360 520,400" fill="#2f5a3e"/></svg>
+      <h2 id="final-title">Ready to start the quest?</h2>
+      <p>Create your family account, add your readers, and they can be playing in a couple of minutes.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="app.html?mode=signup">Sign up <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="app.html?mode=login">I already have an account</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Reading Quest · made in Aotearoa New Zealand</span>
+    <span><a href="#privacy">Privacy</a> · <a href="app.html?mode=login">Log in</a> · <a href="app.html?mode=signup">Sign up</a></span>
+  </div>
+</footer>
 
 <script src="config.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
 <script>
 (function () {
   "use strict";
-  const CFG = window.LL_CONFIG || {};
-  const app = document.getElementById("app");
-  const playBox = document.getElementById("play");
-  const frame = document.getElementById("frame");
-  const sb = window.supabase && window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true } });
-  window.__ll_sb = sb; // used by tests
+  document.body.classList.remove("js-off");
 
-  const LEVELS = [
-    { id: "level1", file: "levels/level1.html", name: "Level 1", sub: "Fern Valley", counts: false },
-    { id: "level2", file: "levels/level2.html", name: "Level 2", sub: "Redrock Ridge", counts: true },
-    { id: "level3", file: "levels/level3.html", name: "Level 3", sub: "Starfall Harbour", counts: true },
-    { id: "level4", file: "levels/level4.html", name: "Level 4", sub: "Big Screen City", counts: true },
-    { id: "arcade", file: "levels/arcade.html", name: "Arcade", sub: "Bonus games", counts: true },
-  ];
-  const GAME_NAMES = {
-    "a-maze": "Glow Maze", "a-quiz": "Quiz Raid", "a-sky": "Sky Forts",
-    "l2-moto": "Ridge Rally", "l2-search": "Quarry Word Hunt", "l2-stack": "Letter Drop",
-    "l3-boat": "Canyon Jet", "l3-crack": "Star Code", "l3-rocket": "Rocket Run",
-    "l4-board": "Wild Board", "l4-climb": "Gecko's Climb", "l4-crew": "Sparkbot Workshop", "l4-dash": "City Dash", "l4-flight": "Kingfisher Flight",
+  /* Already logged in on this device? Offer a quick way back to the game. */
+  try {
+    var url = (window.LL_CONFIG || {}).supabaseUrl || "";
+    var ref = url ? new URL(url).hostname.split(".")[0] : "";
+    if (ref && localStorage.getItem("sb-" + ref + "-auth-token")) document.body.classList.add("has-session");
+  } catch (_) {}
+
+  /* Sticky nav border */
+  var nav = document.getElementById("nav");
+  var onScroll = function () { nav.classList.toggle("scrolled", window.scrollY > 8); };
+  window.addEventListener("scroll", onScroll, { passive: true }); onScroll();
+
+  /* Reveal on scroll, staggered within each group */
+  var els = [].slice.call(document.querySelectorAll(".rv"));
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      var i = 0;
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        var el = e.target; el.style.transitionDelay = (i++ * 90) + "ms";
+        el.classList.add("in"); io.unobserve(el);
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+  } else els.forEach(function (el) { el.classList.add("in"); });
+
+  /* Example scoreboard (made-up data) */
+  var DATA = {
+    week: { Aria: 86, Tama: 64, Mum: 41 },
+    month: { Aria: 312, Tama: 340, Mum: 120 },
+    all: { Aria: 1204, Tama: 978, Mum: 455 }
   };
-  const COLORS = ["#5eead4", "#fbbf24", "#93c5fd", "#f9a8d4", "#a7f3d0", "#fdba74", "#c4b5fd", "#fca5a5", "#bef264", "#67e8f9"];
-  const PERIODS = [["week", "This week"], ["month", "This month"], ["all", "All time"]];
-
-  let session = null, players = [], current = null, parentUnlocked = false;
-  const state = { boardPeriod: "week", breakdownPlayer: null, breakdownPeriod: "all" };
-
-  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-  const $ = (sel) => app.querySelector(sel);
-  const colorFor = (p) => COLORS[Math.max(0, players.indexOf(p)) % COLORS.length];
-  const gameName = (g) => GAME_NAMES[g] || String(g || "").replace(/^[a-z0-9]+-/, "").replace(/-/g, " ");
-  const cleanName = (s) => String(s || "").replace(/\s+/g, " ").trim();
-  const validName = (s) => /^[\p{L}][\p{L}' -]{0,19}$/u.test(s);
-
-  /* ---------- time: week starts Monday, New Zealand time ---------- */
-  const TZ = "Pacific/Auckland";
-  function nzParts(d) {
-    const f = new Intl.DateTimeFormat("en-NZ", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23", weekday: "short" });
-    const o = {};
-    for (const p of f.formatToParts(d)) o[p.type] = p.value;
-    return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour, mi: +o.minute, s: +o.second, wd: o.weekday };
+  var on = { Aria: true, Tama: true, Mum: false };
+  var period = "week";
+  var board = document.getElementById("board");
+  var medals = ["🥇", "🥈", "🥉"];
+  function draw() {
+    var d = DATA[period];
+    var rows = Object.keys(d).filter(function (n) { return on[n]; }).sort(function (a, b) { return d[b] - d[a]; });
+    var max = rows.length ? d[rows[0]] : 1;
+    board.innerHTML = rows.length ? rows.map(function (n, i) {
+      return '<div class="brow"><span class="medal">' + (medals[i] || i + 1) + '</span><div>' + n +
+        '<div class="bar"><i data-w="' + Math.round((d[n] / max) * 100) + '"></i></div></div><span class="pts">' + d[n] + "</span></div>";
+    }).join("") : '<p style="padding:14px 0;color:oklch(75% 0.02 230)">No one is on the scoreboard. Turn a player on below.</p>';
+    requestAnimationFrame(function () { requestAnimationFrame(function () {
+      [].forEach.call(board.querySelectorAll(".bar i"), function (b) { b.style.width = b.dataset.w + "%"; });
+    }); });
   }
-  function nzMidnight(y, m, d) {
-    // the UTC instant of 00:00 on y-m-d in New Zealand
-    let t = Date.UTC(y, m - 1, d);
-    for (let i = 0; i < 2; i++) {
-      const p = nzParts(new Date(t));
-      const asUtc = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
-      t -= asUtc - Date.UTC(y, m - 1, d);
-    }
-    return new Date(t);
-  }
-  function periodStart(period, now) {
-    now = now || new Date();
-    if (period === "all") return null;
-    const p = nzParts(now);
-    if (period === "month") return nzMidnight(p.y, p.m, 1);
-    const back = { Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 }[p.wd] || 0;
-    const base = new Date(Date.UTC(p.y, p.m - 1, p.d) - back * 86400000);
-    return nzMidnight(base.getUTCFullYear(), base.getUTCMonth() + 1, base.getUTCDate());
-  }
-  window.__ll_periodStart = periodStart; // used by tests
-
-  /* ---------- saving each word attempt ---------- */
-  const PKEY = "ll-pending";
-  let pending = [];
-  try { pending = JSON.parse(localStorage.getItem(PKEY) || "[]"); if (!Array.isArray(pending)) pending = []; } catch (_) { pending = []; }
-  let flushing = false, flushTimer = null;
-  const savePending = () => { try { localStorage.setItem(PKEY, JSON.stringify(pending.slice(-500))); } catch (_) {} };
-  async function flush() {
-    if (flushing || !session || !pending.length) return;
-    flushing = true;
-    const batch = pending.slice(0, 100);
-    try {
-      const { error } = await sb.from("attempts").insert(batch);
-      if (!error) { pending = pending.slice(batch.length); savePending(); }
-      else if (error.code === "42501" || error.code === "23503") { pending = pending.slice(batch.length); savePending(); } // player removed or not this family's: drop
-    } catch (_) {} finally { flushing = false; }
-    if (pending.length && session) schedule(5000);
-  }
-  function schedule(ms) { clearTimeout(flushTimer); flushTimer = setTimeout(flush, ms); }
-  window.addEventListener("message", (e) => {
-    if (!current || e.source !== frame.contentWindow) return;
-    if (e.origin !== location.origin && e.origin !== "null") return;
-    const d = e.data || {};
-    if (d.type !== "ll-turn") return;
-    const lv = LEVELS.find((l) => l.id === d.level);
-    if (!lv || !["read", "assisted", "missed"].includes(d.result)) return;
-    const word = String(d.word || "").slice(0, 40), game = String(d.game || "").slice(0, 40);
-    if (!word || !game) return;
-    pending.push({ player_id: current.id, level: lv.id, game, word, result: d.result, played_at: new Date().toISOString() });
-    savePending();
-    pending.length >= 20 ? flush() : schedule(4000);
+  [].forEach.call(document.querySelectorAll(".mtabs button"), function (b) {
+    b.addEventListener("click", function () {
+      period = b.dataset.p;
+      [].forEach.call(document.querySelectorAll(".mtabs button"), function (x) { x.setAttribute("aria-selected", String(x === b)); });
+      draw();
+    });
   });
-  window.addEventListener("pagehide", () => { savePending(); flush(); });
-
-  /* ---------- screens ---------- */
-  function render(html) { app.innerHTML = html; window.scrollTo(0, 0); }
-
-  function showAuth(mode, msg) {
-    mode = mode || "login";
-    const signup = mode === "signup";
-    render(`
-<h1>Reading Quest</h1>
-<p class="mut">Reading games for kids, with a family scoreboard.</p>
-<div class="card">
-  <div class="tabs"><button data-m="login" class="${signup ? "" : "on"}">Log in</button><button data-m="signup" class="${signup ? "on" : ""}">Parent sign up</button></div>
-  <form id="authForm">
-    <label for="em">Parent email</label><input id="em" type="email" autocomplete="email" required>
-    <label for="pw">Password</label><input id="pw" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8" required>
-    ${signup ? `<p class="mut" style="margin-top:10px">At least 8 characters. Sign up as the parent or guardian. Children don't need their own email; you add them by first name after you sign up.</p>` : ""}
-    <p class="err" id="authErr">${esc(msg || "")}</p>
-    <div class="row spread"><button type="submit">${signup ? "Create family account" : "Log in"}</button>${signup ? "" : `<button type="button" class="ghost small" id="forgot">Forgot password?</button>`}</div>
-  </form>
-</div>
-<div class="card mut">
-  <b>Privacy</b>
-  <p>We store your email and password login, each player's first name or nickname, and which words they read, with the date. No child emails, photos, addresses or ages. Only your family can see your players and scores. You can remove a player and their scores at any time from the parent screen.</p>
-</div>`);
-    app.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => showAuth(b.dataset.m)));
-    const err = $("#authErr");
-    const fg = $("#forgot");
-    if (fg) fg.addEventListener("click", async () => {
-      const email = $("#em").value.trim();
-      if (!email) { err.textContent = "Type your email first, then tap Forgot password."; return; }
-      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
-      err.className = error ? "err" : "ok";
-      err.textContent = error ? friendly(error) : "If that email has an account, a reset link is on its way.";
+  [].forEach.call(document.querySelectorAll(".tog"), function (t) {
+    t.addEventListener("click", function () {
+      var v = t.getAttribute("aria-checked") !== "true";
+      t.setAttribute("aria-checked", String(v)); on[t.dataset.n] = v; draw();
     });
-    $("#authForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const email = $("#em").value.trim(), password = $("#pw").value;
-      err.className = "err"; err.textContent = "";
-      const btn = e.submitter || $("#authForm button[type=submit]"); btn.disabled = true;
-      try {
-        if (signup) {
-          const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: location.origin + location.pathname } });
-          if (error) throw error;
-          if (!data.session) { err.className = "ok"; err.textContent = "Check your email to confirm your account, then log in here."; }
-        } else {
-          const { error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-        }
-      } catch (ex) { err.className = "err"; err.textContent = friendly(ex); }
-      btn.disabled = false;
-    });
-  }
-
-  function showNewPassword() {
-    render(`<h1>Set a new password</h1><div class="card"><form id="npf"><label for="np">New password</label><input id="np" type="password" minlength="8" autocomplete="new-password" required><p class="err" id="npe"></p><button type="submit">Save password</button></form></div>`);
-    $("#npf").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const { error } = await sb.auth.updateUser({ password: $("#np").value });
-      if (error) $("#npe").textContent = friendly(error); else home();
-    });
-  }
-
-  function friendly(e) {
-    const m = String((e && e.message) || e || "");
-    if (/invalid login/i.test(m)) return "That email and password don't match.";
-    if (/already registered/i.test(m)) return "That email already has an account. Try Log in.";
-    if (/rate limit/i.test(m)) return "Too many tries just now. Please wait a few minutes.";
-    if (/not confirmed/i.test(m)) return "Please confirm your email first, using the link we sent.";
-    if (/password/i.test(m) && /characters/i.test(m)) return "The password needs at least 8 characters.";
-    return m || "Something went wrong. Please try again.";
-  }
-
-  async function loadPlayers() {
-    const { data, error } = await sb.from("players").select("id,name,is_parent,on_scoreboard,created_at").order("is_parent").order("created_at");
-    if (error) throw error;
-    players = data || [];
-  }
-
-  async function home() {
-    current = null;
-    try { await loadPlayers(); } catch (e) { render(`<p class="err">${esc(friendly(e))}</p><button id="retry">Try again</button>`); $("#retry").onclick = home; return; }
-    if (!players.length) return showParent(true);
-    render(`
-<div class="row spread"><h1>Who's playing?</h1><button class="ghost small" id="out">Log out</button></div>
-<div class="grid" id="pg">
-  ${players.map((p) => `<button class="tile" data-p="${p.id}"><span class="av" style="background:${colorFor(p)}">${esc(p.name.charAt(0).toUpperCase())}</span>${esc(p.name)}${p.is_parent ? "<small>Parent</small>" : ""}</button>`).join("")}
-</div>
-<div class="row" style="margin-top:18px"><button id="board">🏆 Scoreboard</button><button class="ghost" id="par">Parent screen</button></div>`);
-    app.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => showLevels(players.find((p) => p.id === b.dataset.p))));
-    $("#board").onclick = () => showBoard();
-    $("#par").onclick = () => (parentUnlocked ? showParent() : showGate());
-    $("#out").onclick = async () => { await flush(); parentUnlocked = false; await sb.auth.signOut(); };
-  }
-
-  function showLevels(p) {
-    current = p;
-    render(`
-<div class="row spread"><h1>Hi ${esc(p.name)}!</h1><button class="ghost small" id="sw">Switch player</button></div>
-<p class="mut">Pick a level.</p>
-<div class="grid levels">
-  ${LEVELS.map((l) => `<button class="tile" data-l="${l.id}">${esc(l.name)}<small>${esc(l.sub)}${l.counts ? "" : " · not on the scoreboard yet"}</small></button>`).join("")}
-</div>`);
-    $("#sw").onclick = home;
-    app.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => play(LEVELS.find((l) => l.id === b.dataset.l))));
-  }
-
-  function play(lv) {
-    frame.src = lv.file + "?player=" + encodeURIComponent(current.id);
-    playBox.style.display = "block";
-    document.body.style.overflow = "hidden";
-  }
-  document.getElementById("backBtn").addEventListener("click", () => {
-    playBox.style.display = "none";
-    frame.src = "about:blank";
-    document.body.style.overflow = "";
-    flush();
-    if (current) showLevels(current); else home();
   });
-
-  /* ---------- scoreboard ---------- */
-  async function showBoard() {
-    const period = state.boardPeriod;
-    render(`
-<div class="row spread"><h1>🏆 Scoreboard</h1><button class="ghost small" id="bk">Back</button></div>
-<div class="tabs">${PERIODS.map(([k, t]) => `<button data-t="${k}" class="${k === period ? "on" : ""}">${t}</button>`).join("")}</div>
-<div class="card" id="bd"><p class="mut">Loading…</p></div>
-<p class="mut">One point for each word read correctly. ${period === "week" ? "The week starts on Monday." : ""}</p>`);
-    $("#bk").onclick = () => (current ? showLevels(current) : home());
-    app.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => ((state.boardPeriod = b.dataset.t), showBoard())));
-    await flush();
-    try {
-      if (!players.length) await loadPlayers();
-      const since = periodStart(period);
-      const { data, error } = await sb.rpc("family_points", { since: since ? since.toISOString() : null });
-      if (error) throw error;
-      const pts = new Map((data || []).map((r) => [r.player_id, r]));
-      const rows = players.filter((p) => p.on_scoreboard).map((p) => ({ p, points: Number((pts.get(p.id) || {}).points || 0), tried: Number((pts.get(p.id) || {}).tried || 0) }));
-      rows.sort((a, b) => b.points - a.points || a.p.name.localeCompare(b.p.name));
-      let rank = 0, last = null;
-      $("#bd").innerHTML = rows.length
-        ? `<table><tr><th></th><th>Player</th><th class="num">Points</th></tr>${rows.map((r, i) => { if (r.points !== last) { rank = i + 1; last = r.points; } return `<tr><td class="rank">${r.points ? (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank) : ""}</td><td>${esc(r.p.name)}</td><td class="num"><b>${r.points}</b></td></tr>`; }).join("")}</table>`
-        : `<p class="mut">No one is on the scoreboard. A parent can turn players on in the parent screen.</p>`;
-    } catch (e) { $("#bd").innerHTML = `<p class="err">${esc(friendly(e))}</p>`; }
-  }
-
-  /* ---------- parent screen ---------- */
-  function showGate() {
-    render(`
-<div class="row spread"><h1>Parent screen</h1><button class="ghost small" id="bk">Back</button></div>
-<div class="card"><form id="gf"><label for="gp">Enter your password to open the parent screen</label><input id="gp" type="password" autocomplete="current-password" required><p class="err" id="ge"></p><button type="submit">Open</button></form></div>`);
-    $("#bk").onclick = home;
-    $("#gf").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const { error } = await sb.auth.signInWithPassword({ email: session.user.email, password: $("#gp").value });
-      if (error) { $("#ge").textContent = friendly(error); return; }
-      parentUnlocked = true;
-      showParent();
-    });
-  }
-
-  async function showParent(first) {
-    if (first) parentUnlocked = true;
-    try { await loadPlayers(); } catch (e) { render(`<p class="err">${esc(friendly(e))}</p>`); return; }
-    render(`
-<div class="row spread"><h1>Parent screen</h1>${players.length ? `<button class="ghost small" id="bk">Done</button>` : `<button class="ghost small" id="out">Log out</button>`}</div>
-${first && !players.length ? `<p>Welcome! Add the people who will play. Children are on the scoreboard and parents are off, unless you change it below.</p>` : ""}
-<div class="card">
-  <h2 style="margin-top:0">Players</h2>
-  <div id="plist">${players.map(playerRow).join("") || `<p class="mut">No players yet.</p>`}</div>
-  <form id="addf" style="margin-top:12px">
-    <label for="nn">Add a player (first name or nickname)</label>
-    <div class="row"><input id="nn" type="text" maxlength="20" autocomplete="off" style="flex:1;min-width:160px"><button type="submit" data-kind="child">Add child</button><button type="submit" class="ghost" data-kind="parent">Add parent</button></div>
-    <p class="err" id="ae"></p>
-  </form>
-  <p class="mut">The switch puts a player on or off the family scoreboard. Players who are off still get their words saved for the breakdown below.</p>
-</div>
-${players.length ? `<div class="card" id="brk"></div>` : ""}
-${players.length ? `<button class="ghost" id="out2">Log out</button>` : ""}`);
-    if ($("#bk")) $("#bk").onclick = home;
-    [$("#out"), $("#out2")].forEach((b) => b && (b.onclick = async () => { await flush(); parentUnlocked = false; await sb.auth.signOut(); }));
-    app.querySelectorAll("[data-sw]").forEach((cb) => cb.addEventListener("change", async () => {
-      const { error } = await sb.from("players").update({ on_scoreboard: cb.checked }).eq("id", cb.dataset.sw);
-      if (error) { cb.checked = !cb.checked; alert(friendly(error)); } else { const p = players.find((x) => x.id === cb.dataset.sw); if (p) p.on_scoreboard = cb.checked; }
-    }));
-    app.querySelectorAll("[data-rn]").forEach((b) => b.addEventListener("click", async () => {
-      const p = players.find((x) => x.id === b.dataset.rn);
-      const nm = cleanName(prompt("New name for " + p.name, p.name));
-      if (!nm || nm === p.name) return;
-      if (!validName(nm)) return alert("Use letters only, up to 20.");
-      const { error } = await sb.from("players").update({ name: nm }).eq("id", p.id);
-      if (error) alert(error.code === "23505" ? "That name is already used in your family." : friendly(error)); else showParent();
-    }));
-    app.querySelectorAll("[data-rm]").forEach((b) => b.addEventListener("click", async () => {
-      const p = players.find((x) => x.id === b.dataset.rm);
-      if (!confirm("Remove " + p.name + " and all their scores? This can't be undone.")) return;
-      const { error } = await sb.from("players").delete().eq("id", p.id);
-      if (error) alert(friendly(error)); else { if (state.breakdownPlayer === p.id) state.breakdownPlayer = null; showParent(); }
-    }));
-    $("#addf").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const kind = (e.submitter && e.submitter.dataset.kind) || "child";
-      const nm = cleanName($("#nn").value), ae = $("#ae");
-      if (!validName(nm)) { ae.textContent = "Type a first name or nickname, letters only, up to 20."; return; }
-      const isParent = kind === "parent";
-      const { error } = await sb.from("players").insert({ name: nm, is_parent: isParent, on_scoreboard: !isParent });
-      if (error) { ae.textContent = error.code === "23505" ? "That name is already used in your family." : /up to 10/.test(error.message) ? "A family can have up to 10 players." : friendly(error); return; }
-      showParent();
-    });
-    if (players.length) showBreakdown();
-  }
-
-  function playerRow(p) {
-    return `<div class="prow"><span class="nm">${esc(p.name)}${p.is_parent ? ' <span class="mut">(parent)</span>' : ""}</span>
-<label class="switch" title="On the scoreboard"><input type="checkbox" data-sw="${p.id}" ${p.on_scoreboard ? "checked" : ""} aria-label="${esc(p.name)} on the scoreboard"><span></span></label>
-<button class="ghost small" data-rn="${p.id}">Rename</button><button class="danger small" data-rm="${p.id}">Remove</button></div>`;
-  }
-
-  async function showBreakdown() {
-    const box = $("#brk");
-    if (!box) return;
-    if (!state.breakdownPlayer || !players.some((p) => p.id === state.breakdownPlayer)) state.breakdownPlayer = (players.find((p) => !p.is_parent) || players[0]).id;
-    const pid = state.breakdownPlayer, per = state.breakdownPeriod;
-    box.innerHTML = `
-<h2 style="margin-top:0">How each player is doing</h2>
-<div class="tabs" style="flex-wrap:wrap">${players.map((p) => `<button data-bp="${p.id}" class="${p.id === pid ? "on" : ""}" style="flex:0 1 auto">${esc(p.name)}</button>`).join("")}</div>
-<h2>Words to practise</h2><div id="pw"><p class="mut">Loading…</p></div>
-<h2>Points by game</h2>
-<div class="tabs">${PERIODS.map(([k, t]) => `<button data-bt="${k}" class="${k === per ? "on" : ""}">${t}</button>`).join("")}</div>
-<div id="bg"><p class="mut">Loading…</p></div>`;
-    box.querySelectorAll("[data-bp]").forEach((b) => b.addEventListener("click", () => ((state.breakdownPlayer = b.dataset.bp), showBreakdown())));
-    box.querySelectorAll("[data-bt]").forEach((b) => b.addEventListener("click", () => ((state.breakdownPeriod = b.dataset.bt), showBreakdown())));
-    await flush();
-    const since = periodStart(per);
-    const [w, g] = await Promise.all([
-      sb.rpc("practice_words", { p_player: pid, max_words: 12 }),
-      sb.rpc("points_by_game", { p_player: pid, since: since ? since.toISOString() : null }),
-    ]);
-    const pw = box.querySelector("#pw"), bg = box.querySelector("#bg");
-    if (w.error) pw.innerHTML = `<p class="err">${esc(friendly(w.error))}</p>`;
-    else if (!(w.data || []).length) pw.innerHTML = `<p class="mut">Nothing to practise yet. Words they miss or need help with will show here.</p>`;
-    else pw.innerHTML = `<p class="mut">The words they missed or needed help with most, hardest first.</p><div class="chips">${w.data.map((r) => `<span class="chip">${esc(r.word)}<small>${missText(r)}</small></span>`).join("")}</div>`;
-    if (g.error) bg.innerHTML = `<p class="err">${esc(friendly(g.error))}</p>`;
-    else if (!(g.data || []).length) bg.innerHTML = `<p class="mut">No games played in this period.</p>`;
-    else bg.innerHTML = `<table><tr><th>Game</th><th class="num">Points</th><th class="num">Words tried</th><th class="num">Right</th></tr>${g.data.map((r) => { const pts = Number(r.points), tr = Number(r.tried); return `<tr><td>${esc(gameName(r.game))}<div class="mut" style="font-size:13px">${esc((LEVELS.find((l) => l.id === r.level) || {}).name || r.level)}</div></td><td class="num"><b>${pts}</b></td><td class="num">${tr}</td><td class="num">${tr ? Math.round((pts / tr) * 100) : 0}%</td></tr>`; }).join("")}</table>`;
-  }
-  function missText(r) {
-    const parts = [];
-    if (Number(r.missed)) parts.push("missed " + r.missed);
-    if (Number(r.helped)) parts.push("help " + r.helped);
-    if (Number(r.read)) parts.push("right " + r.read);
-    return esc(parts.join(" · "));
-  }
-
-  /* ---------- start ---------- */
-  if (!sb || /SUPABASE_/.test(CFG.supabaseUrl || "SUPABASE_")) {
-    render(`<h1>Reading Quest</h1><p class="err">The site isn't connected to its database yet.</p>`);
-    return;
-  }
-  let recovering = /type=recovery/.test(location.hash);
-  sb.auth.onAuthStateChange((ev, s) => {
-    const was = session && session.user && session.user.id;
-    session = s;
-    if (ev === "PASSWORD_RECOVERY") { recovering = true; return showNewPassword(); }
-    if (recovering && s) return;
-    if (!s) { players = []; current = null; parentUnlocked = false; return showAuth(); }
-    if (ev === "SIGNED_IN" && was === s.user.id) return; // a password re-check, not a new login
-    if (ev === "SIGNED_IN" || ev === "INITIAL_SESSION") { flush(); home(); }
-  });
+  draw();
 })();
 </script>
 </body>
