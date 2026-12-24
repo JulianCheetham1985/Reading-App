@@ -138,6 +138,21 @@ button,td{overflow-wrap:break-word}
 .tabs button{white-space:nowrap;padding-left:8px;padding-right:8px}
 @media (max-width:720px){.plist2 .tile{padding:10px 12px;gap:10px;font-size:17px}.plist2 .tile .av{width:40px;height:40px;font-size:19px}.sb{padding:18px 14px 18px}.sb .tabs button{font-size:14px}}
 @media (max-width:380px){.plist2{grid-template-columns:1fr}.sb th{font-size:12.5px}}
+
+.lvl.locked{cursor:not-allowed;box-shadow:0 5px 0 oklch(30% 0.01 150)}
+.lvl.locked,.lvl.locked:hover{background:oklch(40% 0.012 150);transform:none}
+.lvl.locked .art > svg{filter:grayscale(1) brightness(.55) contrast(.9)}
+.lvl.locked:hover .art svg{transform:none}
+.lvl.locked .num{opacity:.45}
+.lvl .padlock{position:absolute;inset:0;display:grid;place-items:center;color:oklch(92% 0.05 85)}
+.lvl .padlock svg{position:static;width:30%;max-width:84px;height:auto;filter:drop-shadow(0 6px 14px rgb(0 0 0 / .5));animation:lk-in .5s var(--ease) both}
+.lvl .unl{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4;opacity:.92}
+.lvl .unl b{font:700 15px/1.25 var(--display);letter-spacing:-.01em;color:oklch(90% 0.08 85)}
+.lvl.nope{animation:lk-nope .4s}
+@keyframes lk-in{from{transform:scale(.6) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes lk-nope{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){.lvl .padlock svg,.lvl.nope{animation:none}}
+.lkl{min-width:11em}
 </style>
 </head>
 <body>
@@ -158,13 +173,14 @@ button,td{overflow-wrap:break-word}
   window.__ll_sb = sb; // used by tests
 
   const LEVELS = [
-    { id: "level1", file: "levels/level1.html", name: "Level 1", sub: "Fern Valley", counts: false },
+    { id: "level1", file: "levels/level1.html", name: "Level 1", sub: "Fern Valley", counts: true },
     { id: "level2", file: "levels/level2.html", name: "Level 2", sub: "Redrock Ridge", counts: true },
     { id: "level3", file: "levels/level3.html", name: "Level 3", sub: "Starfall Harbour", counts: true },
     { id: "level4", file: "levels/level4.html", name: "Level 4", sub: "Big Screen City", counts: true },
     { id: "arcade", file: "levels/arcade.html", name: "Arcade", sub: "Bonus games", counts: true },
   ];
   const GAME_NAMES = {
+    "l1-gate1": "Stone gate", "l1-gate2": "River gate", "l1-craft": "Workbench", "l1-cave": "The cave", "l1-sky": "Sky Run", "l1-kart": "Kart race",
     "a-maze": "Glow Maze", "a-quiz": "Quiz Raid", "a-sky": "Sky Forts",
     "l2-moto": "Ridge Rally", "l2-search": "Quarry Word Hunt", "l2-stack": "Letter Drop",
     "l3-boat": "Canyon Jet", "l3-crack": "Star Code", "l3-rocket": "Rocket Run",
@@ -368,7 +384,7 @@ button,td{overflow-wrap:break-word}
   function musicSetting() { const v = parseFloat(ls("ll.music")); if (ls("fv.music") === "off" || v === 0) return "off"; return v > 0.6 || ls("fv.music") === "medium" ? "loud" : "soft"; }
   const ART = {"level1": "<svg viewBox=\"0 0 400 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><circle cx=\"290\" cy=\"90\" r=\"34\" fill=\"#fff1c2\"/><polygon points=\"0,170 90,110 170,150 250,100 330,150 400,120 400,240 0,240\" fill=\"#4f8a5b\"/><polygon points=\"0,200 110,160 220,200 300,170 400,200 400,240 0,240\" fill=\"#2f5a3e\"/><g fill=\"#1f4030\"><polygon points=\"60,200 72,150 84,200\"/><polygon points=\"90,196 104,140 118,196\"/><polygon points=\"300,196 312,150 324,196\"/></g></svg>", "level2": "<svg viewBox=\"0 0 400 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><polygon points=\"0,150 60,90 110,120 170,60 240,130 300,80 360,120 400,100 400,240 0,240\" fill=\"#b2473b\"/><polygon points=\"170,60 205,95 240,130 190,140\" fill=\"#8f362e\"/><polygon points=\"300,80 330,100 360,120 320,130\" fill=\"#8f362e\"/><polygon points=\"0,200 400,180 400,240 0,240\" fill=\"#7d3a2a\"/><path d=\"M0 214 C 120 196, 260 230, 400 206\" stroke=\"#f4c27a\" stroke-width=\"6\" fill=\"none\" stroke-dasharray=\"18 14\"/></svg>", "level3": "<svg viewBox=\"0 0 400 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><g fill=\"#fff6d6\"><circle cx=\"40\" cy=\"30\" r=\"2\"/><circle cx=\"120\" cy=\"60\" r=\"1.6\"/><circle cx=\"200\" cy=\"24\" r=\"2.2\"/><circle cx=\"270\" cy=\"70\" r=\"1.8\"/><circle cx=\"350\" cy=\"36\" r=\"2\"/><circle cx=\"320\" cy=\"110\" r=\"1.4\"/></g><path d=\"M300 40 l40 -26\" stroke=\"#fff6d6\" stroke-width=\"2.5\" stroke-linecap=\"round\"/><polygon points=\"0,170 80,140 150,160 230,130 320,160 400,145 400,190 0,190\" fill=\"#2a3561\"/><rect y=\"186\" width=\"400\" height=\"54\" fill=\"#22476a\"/><g transform=\"translate(110 186)\"><polygon points=\"-30,0 30,0 20,12 -20,12\" fill=\"#f4efe6\"/><rect x=\"-2\" y=\"-40\" width=\"3\" height=\"40\" fill=\"#f4efe6\"/><polygon points=\"1,-38 1,-4 24,-4\" fill=\"#fbbf24\"/></g><g transform=\"translate(300 120) rotate(-30)\"><rect x=\"-6\" y=\"-24\" width=\"12\" height=\"40\" rx=\"6\" fill=\"#f4efe6\"/><polygon points=\"-6,10 -14,22 -6,18\" fill=\"#f97316\"/><polygon points=\"6,10 14,22 6,18\" fill=\"#f97316\"/></g></svg>", "level4": "<svg viewBox=\"0 0 400 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><g fill=\"#24123d\"><rect x=\"10\" y=\"110\" width=\"44\" height=\"130\"/><rect x=\"60\" y=\"80\" width=\"36\" height=\"160\"/><rect x=\"104\" y=\"130\" width=\"50\" height=\"110\"/><rect x=\"250\" y=\"96\" width=\"40\" height=\"144\"/><rect x=\"296\" y=\"60\" width=\"44\" height=\"180\"/><rect x=\"346\" y=\"120\" width=\"54\" height=\"120\"/></g><rect x=\"150\" y=\"70\" width=\"104\" height=\"70\" rx=\"6\" fill=\"#fbbf24\"/><rect x=\"158\" y=\"78\" width=\"88\" height=\"54\" rx=\"3\" fill=\"#2a1747\"/><polygon points=\"196,92 196,118 218,105\" fill=\"#fbbf24\"/><rect x=\"198\" y=\"140\" width=\"8\" height=\"100\" fill=\"#24123d\"/><g fill=\"#ffd59a\"><rect x=\"70\" y=\"96\" width=\"6\" height=\"8\"/><rect x=\"82\" y=\"120\" width=\"6\" height=\"8\"/><rect x=\"306\" y=\"80\" width=\"6\" height=\"8\"/><rect x=\"320\" y=\"110\" width=\"6\" height=\"8\"/><rect x=\"262\" y=\"120\" width=\"6\" height=\"8\"/></g></svg>", "arcade": "<svg viewBox=\"0 0 400 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"#5eead4\" stroke-width=\"6\" stroke-linecap=\"square\" opacity=\".9\"><path d=\"M40 60h80v40h-40v40h80\"/><path d=\"M240 40v60h60v60h-40\"/><path d=\"M320 200h-120v-40\"/></g><circle cx=\"200\" cy=\"140\" r=\"12\" fill=\"#fbbf24\"/><g fill=\"#f97316\"><rect x=\"300\" y=\"36\" width=\"22\" height=\"22\"/><rect x=\"60\" y=\"170\" width=\"22\" height=\"22\"/></g><g fill=\"#f4efe6\" opacity=\".85\"><rect x=\"150\" y=\"30\" width=\"10\" height=\"10\"/><rect x=\"340\" y=\"140\" width=\"10\" height=\"10\"/></g></svg>"};
   const WORLD = {
-    level1: { what: "Two-syllable words and compound words, with pictures", pips: 1, tag: "Start here · not on the scoreboard yet" },
+    level1: { what: "Two-syllable words and compound words, with pictures", pips: 1, tag: "Start here · counts on the scoreboard" },
     level2: { what: "Blends, digraphs, vowel teams and magic e", pips: 2, tag: "Counts on the scoreboard" },
     level3: { what: "Long words, look-alikes and short sentences", pips: 3, tag: "Counts on the scoreboard" },
     level4: { what: "Adding endings and tricky joining words", pips: 4, tag: "Counts on the scoreboard" },
@@ -393,18 +409,58 @@ button,td{overflow-wrap:break-word}
     } catch (e) { if ($("#hb")) $("#hb").innerHTML = `<p class="err">${esc(friendly(e))}</p>`; }
   }
 
+  /* ---------- levels open one by one ---------- */
+  // Level 1 and the Arcade are always open. With "levels unlock in order" on, each next level opens once the
+  // player has read at least PASS_MIN words in the level before with at least half of them right.
+  // The on/off choice per player is saved on the family login (account settings), so it holds on every device.
+  const PASS_MIN = 15, PASS_RATE = 0.5, ORDER = ["level1", "level2", "level3", "level4"];
+  const lockMap = () => (session && session.user && session.user.user_metadata && session.user.user_metadata.ll_lock) || {};
+  const locksOn = (p) => { const m = lockMap(); return Object.prototype.hasOwnProperty.call(m, p.id) ? !!m[p.id] : !p.is_parent; };
+  const passed = (b) => !!b && b.tried >= PASS_MIN && b.points / b.tried >= PASS_RATE;
+  const progKey = (p) => "ll.prog." + p.id;
+  function openLevels(p, by) {
+    if (!locksOn(p)) return new Set(LEVELS.map((l) => l.id));
+    const open = new Set(["level1", "arcade"]);
+    for (let i = 1; i < ORDER.length; i++) { if (passed(by[ORDER[i - 1]])) open.add(ORDER[i]); else break; }
+    return open;
+  }
+  async function levelProgress(p) {
+    const { data, error } = await sb.rpc("points_by_game", { p_player: p.id, since: null });
+    if (error) throw error;
+    const by = {};
+    for (const r of data || []) { const b = by[r.level] || (by[r.level] = { points: 0, tried: 0 }); b.points += Number(r.points) || 0; b.tried += Number(r.tried) || 0; }
+    try { localStorage.setItem(progKey(p), JSON.stringify(by)); } catch (_) {}
+    return by;
+  }
+  const LOCK_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="13" y="27" width="38" height="29" rx="7" fill="currentColor"/><circle cx="32" cy="39" r="4.5" fill="#1b2a22"/><path d="M32 41v7" stroke="#1b2a22" stroke-width="4" stroke-linecap="round"/></svg>';
+  function worldCards(p, by) {
+    const open = openLevels(p, by);
+    return LEVELS.map((l, i) => { const w = WORLD[l.id] || {}; const n = l.id === "arcade" ? "★" : String(i + 1);
+      const locked = !open.has(l.id);
+      const prev = locked ? LEVELS[i - 1] : null, pb = prev ? by[prev.id] : null;
+      const so = pb && pb.tried ? ` So far: ${pb.tried} ${pb.tried === 1 ? "word" : "words"}, ${Math.round((pb.points / pb.tried) * 100)}% right.` : "";
+      return `<button class="lvl lvl-${l.id}${locked ? " locked" : ""}" data-l="${l.id}"${locked ? ` aria-disabled="true" aria-label="${esc(l.name + ", " + l.sub + ", locked. Unlock by completing " + prev.name)}"` : ""}>
+  <span class="art" aria-hidden="true">${ART[l.id] || ""}<span class="num">${n}</span>${locked ? `<span class="padlock">${LOCK_SVG}</span>` : ""}</span>
+  <span class="info"><span class="nm">${esc(l.sub)}</span><span class="lv">${esc(l.name)}${w.pips ? ` <span class="pips" aria-label="difficulty ${w.pips} of 4">${"<i class=on></i>".repeat(w.pips)}${"<i></i>".repeat(4 - w.pips)}</span>` : ""}</span>
+  ${locked
+    ? `<span class="unl"><b>Unlock by completing the previous level</b><span>Read ${PASS_MIN} words in ${esc(prev.name)} with half of them right.${so}</span></span>`
+    : `<span class="what">${esc(w.what || "")}</span><span class="tag">${esc(w.tag || (l.counts ? "Counts on the scoreboard" : "Not on the scoreboard yet"))}</span>`}</span>
+</button>`; }).join("");
+  }
+  function bindWorlds() {
+    app.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
+      if (b.classList.contains("locked")) { b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); return; }
+      play(LEVELS.find((l) => l.id === b.dataset.l));
+    }));
+  }
+
   function showLevels(p) {
     current = p;
+    let cached = {};
+    try { cached = JSON.parse(localStorage.getItem(progKey(p)) || "{}") || {}; } catch (_) {}
     render(`
 <div class="row spread"><div><h1>Hi ${esc(p.name)}!</h1><p class="mut">Pick a world. Each one is a step up.</p></div><button class="ghost small" id="sw">Switch player</button></div>
-<div class="worlds">
-  ${LEVELS.map((l, i) => { const w = WORLD[l.id] || {}; const n = l.id === "arcade" ? "★" : String(i + 1);
-    return `<button class="lvl lvl-${l.id}" data-l="${l.id}">
-  <span class="art" aria-hidden="true">${ART[l.id] || ""}<span class="num">${n}</span></span>
-  <span class="info"><span class="nm">${esc(l.sub)}</span><span class="lv">${esc(l.name)}${w.pips ? ` <span class="pips" aria-label="difficulty ${w.pips} of 4">${"<i class=on></i>".repeat(w.pips)}${"<i></i>".repeat(4 - w.pips)}</span>` : ""}</span>
-  <span class="what">${esc(w.what || "")}</span><span class="tag">${esc(w.tag || (l.counts ? "Counts on the scoreboard" : "Not on the scoreboard yet"))}</span></span>
-</button>`; }).join("")}
-</div>
+<div class="worlds" id="wl">${worldCards(p, cached)}</div>
 <details class="settings"><summary>Sound and graphics</summary>
   <div class="srow"><span>Music</span><span class="seg" data-set="music">${["off", "soft", "loud"].map((v) => `<button data-v="${v}" aria-pressed="${musicSetting() === v}">${v === "off" ? "Off" : v === "soft" ? "Soft" : "Loud"}</button>`).join("")}</span></div>
   <div class="srow"><span>Voice and sounds</span><span class="seg" data-set="snd">${["on", "off"].map((v) => `<button data-v="${v}" aria-pressed="${(ls("ll.mute") === "1" ? "off" : "on") === v}">${v === "on" ? "On" : "Off"}</button>`).join("")}</span></div>
@@ -419,7 +475,13 @@ button,td{overflow-wrap:break-word}
       if (k === "q") lsSet("ll.quality", v);
       b.parentElement.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     }));
-    app.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => play(LEVELS.find((l) => l.id === b.dataset.l))));
+    bindWorlds();
+    if (locksOn(p)) levelProgress(p).then((by) => {
+      const box = $("#wl");
+      if (!box || current !== p) return;
+      box.innerHTML = worldCards(p, by);
+      bindWorlds();
+    }).catch(() => {});
   }
 
   function play(lv) {
@@ -485,6 +547,7 @@ ${first && !players.length ? `<p>Welcome! Add the people who will play. Children
 <div class="card">
   <h2 style="margin-top:0">Players</h2>
   <div id="plist">${players.map(playerRow).join("") || `<p class="mut">No players yet.</p>`}</div>
+  <p class="mut" style="font-size:14px;margin:10px 0 0">With levels unlocking in order, Level 1 and the Arcade are open, and each next level opens once the player reads ${PASS_MIN} words in the level before with half of them right. Children start that way and parents start with every level open.</p>
   <form id="addf" style="margin-top:12px">
     <label for="nn">Add a player (first name or nickname)</label>
     <div class="row"><input id="nn" type="text" maxlength="20" autocomplete="off" style="flex:1;min-width:160px"><button type="submit" data-kind="child">Add child</button><button type="submit" class="ghost" data-kind="parent">Add parent</button></div>
@@ -499,6 +562,15 @@ ${players.length ? `<button class="ghost" id="out2">Log out</button>` : ""}`);
     app.querySelectorAll("[data-sw]").forEach((cb) => cb.addEventListener("change", async () => {
       const { error } = await sb.from("players").update({ on_scoreboard: cb.checked }).eq("id", cb.dataset.sw);
       if (error) { cb.checked = !cb.checked; alert(friendly(error)); } else { const p = players.find((x) => x.id === cb.dataset.sw); if (p) p.on_scoreboard = cb.checked; const l = app.querySelector(`[data-swl="${cb.dataset.sw}"]`); if (l) l.textContent = swText(cb.checked); }
+    }));
+    app.querySelectorAll("[data-lk]").forEach((cb) => cb.addEventListener("change", async () => {
+      const m = Object.assign({}, lockMap(), { [cb.dataset.lk]: cb.checked });
+      cb.disabled = true;
+      const { data, error } = await sb.auth.updateUser({ data: { ll_lock: m } });
+      cb.disabled = false;
+      if (error) { cb.checked = !cb.checked; alert(friendly(error)); return; }
+      if (data && data.user && session) session.user = data.user;
+      const l = app.querySelector(`[data-lkl="${cb.dataset.lk}"]`); if (l) l.textContent = lkText(cb.checked);
     }));
     app.querySelectorAll("[data-rn]").forEach((b) => b.addEventListener("click", async () => {
       const p = players.find((x) => x.id === b.dataset.rn);
@@ -528,9 +600,11 @@ ${players.length ? `<button class="ghost" id="out2">Log out</button>` : ""}`);
   }
 
   const swText = (on) => (on ? "On the scoreboard" : "Off the scoreboard");
+  const lkText = (on) => (on ? "Levels unlock in order" : "All levels open");
   function playerRow(p) {
     return `<div class="prow"><span class="nm">${esc(p.name)}${p.is_parent ? ' <span class="mut">(parent)</span>' : ""}</span>
 <label class="swrap"><span class="switch"><input type="checkbox" data-sw="${p.id}" ${p.on_scoreboard ? "checked" : ""} aria-label="${esc(p.name)} on the scoreboard"><span></span></span><span class="swl" data-swl="${p.id}">${swText(p.on_scoreboard)}</span></label>
+<label class="swrap"><span class="switch"><input type="checkbox" data-lk="${p.id}" ${locksOn(p) ? "checked" : ""} aria-label="${esc(p.name)}: levels unlock in order"><span></span></span><span class="swl lkl" data-lkl="${p.id}">${lkText(locksOn(p))}</span></label>
 <button class="ghost small" data-rn="${p.id}">Rename</button><button class="danger small" data-rm="${p.id}">Remove</button></div>`;
   }
 
