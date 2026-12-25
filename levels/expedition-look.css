@@ -1,0 +1,31 @@
+/* Expedition interface: restrained, high contrast and useful in play. */
+.sh-boot{background:linear-gradient(90deg,#091d2ee0 0%,#091d2e55 55%,#091d2e11)!important}
+.sh-start{background:#0d2330d9!important;backdrop-filter:blur(10px)!important;border-radius:8px!important;border:1px solid #819ba344!important;border-left:3px solid #8ed8c8!important;max-width:470px;padding:36px!important}
+.sh-over{letter-spacing:.18em!important;font-size:12px!important;color:#a5dacc!important}
+.sh-title{font-size:58px!important;letter-spacing:-.04em!important;color:#f4f0df;text-shadow:none!important}
+.sh-lede{color:#d2dedc!important;font-size:17px;line-height:1.7}
+.sh-start .sh-primary{border-radius:5px!important;background:#e9ce8f!important;box-shadow:0 3px 0 #927544!important;color:#132d39}
+.sh-panel{background:#102530de;border-radius:7px;border-color:#83a4a33d;box-shadow:0 8px 22px #081d2e33}
+.sh-player{width:230px;padding:12px 16px}.sh-lvl{font-size:13px;letter-spacing:.06em;text-transform:uppercase}.sh-place{font-size:13px;color:#c5d5d3}.sh-bar{height:3px;margin:8px 0}
+.sh-player .sh-bar i{background:#94d2c3}.sh-iconbtn{border-radius:7px}.sh-centre{top:20px}.sh-flame{border-radius:7px;height:42px}.sh-flame-txt{font-size:12px}.sh-coins{border-radius:7px}
+.sh-quests{border-radius:7px}.sh-q-head{border-radius:7px;min-height:42px}.sh-q-title{font-size:13px}.sh-q-count{font-size:12px}.sh-ctlbar{opacity:.8}
+.rq-mission{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;max-width:440px;padding:14px 24px 15px 16px;border:1px solid #a1c7bf66;border-left:3px solid #a7dbc5;border-radius:5px;background:linear-gradient(100deg,#102c37ed,#102c37d9);box-shadow:0 10px 36px #071d2d44;pointer-events:none;text-align:left}
+.rq-mission-index{align-self:stretch;display:grid;place-items:center;min-width:42px;color:#b2e4cf;font-size:27px;font-weight:500;border-right:1px solid #9fc0b344;padding-right:15px;font-variant-numeric:tabular-nums}
+.rq-mission-label{display:block;color:#a7c6bd;font-size:9px;font-weight:600;letter-spacing:.16em;margin-bottom:2px}.rq-mission strong{display:block;font-size:17px;font-weight:600;color:#fff5d9;white-space:nowrap}.rq-mission-hint{display:block;font-size:11px;line-height:1.5;color:#c4d5d1;margin-top:2px;white-space:nowrap}
+.rq-new{animation:rq-objective .4s ease-out}@keyframes rq-objective{from{opacity:.2;margin-bottom:-6px}to{opacity:1;margin-bottom:0}}
+@media(max-width:800px){.rq-mission{bottom:80px;max-width:calc(100% - 32px);padding:10px 14px;gap:12px}.rq-mission strong{font-size:14px}.rq-mission-hint{font-size:10px;white-space:normal}.rq-mission-index{font-size:22px;min-width:32px}.sh-title{font-size:44px!important}.sh-start{padding:24px!important}}
+@media(max-height:520px){.rq-mission{bottom:14px;left:auto;right:20px;transform:none}.rq-mission-hint{display:none}.rq-mission-label{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.rq-new{animation:none}}
+.mr-glass,.mr-exit{background:#17262ee8!important;border:1px solid #cfbfa650!important;border-radius:5px!important;box-shadow:0 8px 24px #19232b33!important}
+.mr-btn{border-radius:4px!important}.mr-pm b{font-size:21px}.mr-bar{background:#e8c58d}.mr-chip{border-radius:5px!important;font-size:34px;background:#f7f1df!important}.mr-chip.lane{box-shadow:0 0 0 3px #d8ad66,0 12px 24px #14273866!important}
+.rq-circuit{position:absolute;left:20px;bottom:24px;display:flex;align-items:center;gap:14px;padding:10px 16px 10px 9px;background:#17262ee0;border:1px solid #cfbfa644;border-radius:5px;pointer-events:none;color:#fff2d7}
+.rq-circuit svg{width:84px;height:84px;display:block}.rq-circuit span{display:block;font-size:9px;letter-spacing:.15em;color:#cfbaa0}.rq-circuit strong{display:block;font-size:16px;font-weight:600;margin:3px 0}.rq-circuit small{font-size:10px;color:#c8ceca}
+.mr-root:has(.mr-chips.show) .rq-circuit{opacity:.15}
+@media(max-width:700px){.rq-circuit{left:10px;bottom:12px;padding:5px}.rq-circuit svg{width:56px;height:56px}.rq-circuit div{display:none}}
+@media(max-width:560px){
+ .sh-player{top:12px;left:12px;width:145px;padding:10px 12px}.sh-lvl{font-size:11px}.sh-xp-num{font-size:9px}.sh-place{font-size:11px}.sh-bar{margin:6px 0}
+ .sh-right{right:12px;top:12px;gap:8px}.sh-right-row{gap:6px}.sh-coins{height:40px;padding:0 9px;gap:7px}.sh-coin{font-size:12px;gap:4px}.sh-coin .sh-ic{width:16px;height:16px}.sh-life b{font-size:12px}.sh-life-col small{display:none}.sh-iconbtn{width:40px;height:40px}.sh-div{height:16px}
+ .sh-centre{top:94px;left:12px;transform:none;align-items:flex-start;max-width:calc(100vw - 24px)}.sh-flame{height:34px;padding:0 10px 2px;gap:6px}.sh-flame-txt{font-size:10px}.sh-flame-ic .sh-ic{width:17px;height:17px}.sh-quests{margin-top:44px;max-width:calc(100vw - 24px)}.sh-q-head{min-height:34px;padding:0 10px}.sh-q-title{font-size:11px}.sh-q-count{font-size:11px}
+ .sh-keyhints{left:12px;bottom:12px;max-width:calc(100vw - 24px);padding:8px 10px;gap:6px 10px;flex-wrap:wrap}.sh-kh{font-size:10px;gap:5px}.sh-hud kbd{min-width:20px;height:23px;font-size:11px;padding:0 4px}.sh-hud kbd.sh-wide{min-width:39px}
+ .sh-toasts{max-width:calc(100vw - 24px)}.sh-toast{max-width:100%;font-size:12px}.sh-act{max-width:calc(100vw - 24px)}
+}

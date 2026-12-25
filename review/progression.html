@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reading Quest · Sequential unlock review</title><style>
+/* Reading Quest brand (see BRAND.md): paper ground, forest ink, amber actions, ember highlights, teal for "on" */
+:root{--paper:oklch(96.6% 0.018 82);--sand:oklch(93.5% 0.028 80);--sand-2:oklch(90.5% 0.034 80);--line:oklch(86% 0.025 80);
+--ink:oklch(25% 0.035 158);--mut:oklch(43% 0.03 158);--forest:oklch(30% 0.05 158);--amber:oklch(83% 0.155 80);--amber-2:oklch(74% 0.16 70);
+--ember:oklch(64% 0.19 42);--teal:oklch(58% 0.1 182);--teal-soft:oklch(88% 0.06 180);--bad:oklch(55% 0.19 27);
+--acc:var(--teal);--acc2:var(--ember);--display:"Unbounded",system-ui,sans-serif;--body:"Lexend",system-ui,sans-serif;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font:400 17px/1.55 var(--body)}
+.bar{max-width:1060px;margin:0 auto;padding:14px 18px 0;display:flex;align-items:center}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 19px/1 var(--display);letter-spacing:-.03em}
+.brand svg{width:34px;height:34px}
+main{max-width:1060px;margin:0 auto;padding:18px 18px 56px}
+h1{font:700 clamp(26px,4vw,34px)/1.1 var(--display);letter-spacing:-.03em;margin:6px 0 4px}
+h2{font:700 19px/1.2 var(--display);letter-spacing:-.02em;margin:22px 0 10px}
+p{margin:6px 0}.mut{color:var(--mut);font-size:15px}
+.card{background:var(--sand);border-radius:22px;padding:20px;margin:14px 0}
+label{display:block;margin:12px 0 6px;font-size:15px;font-weight:500;color:var(--mut)}
+input[type=email],input[type=password],input[type=text]{width:100%;padding:13px 15px;border-radius:14px;border:2px solid var(--line);background:oklch(98.5% 0.01 85);color:var(--ink);font:400 17px var(--body);transition:border-color .2s}
+input:focus{outline:none;border-color:var(--teal)}
+button{font:600 16px/1 var(--body);cursor:pointer;border:2px solid transparent;border-radius:999px;padding:13px 22px;min-height:48px;background:var(--amber);color:var(--ink);box-shadow:0 3px 0 var(--amber-2);transition:transform .25s var(--ease),box-shadow .25s var(--ease),background-color .2s}
+button:hover{transform:translateY(-1px)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--amber-2)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none}
+button.ghost:hover{background:var(--ink);color:var(--paper)}
+button.small{padding:8px 14px;min-height:40px;font-size:14px}
+button.danger{background:transparent;color:var(--bad);border-color:color-mix(in oklch,var(--bad) 45%,transparent);box-shadow:none}
+button.danger:hover{background:var(--bad);color:var(--paper)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.spread{justify-content:space-between}
+.tabs{display:flex;gap:6px;margin:8px 0 14px;padding:5px;background:var(--sand-2);border-radius:999px}
+.tabs button{background:transparent;color:var(--mut);border:0;box-shadow:none;flex:1;min-height:42px;padding:10px 12px}
+.tabs button:hover{transform:none;color:var(--ink)}
+.tabs button.on{background:var(--forest);color:var(--paper)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:14px}
+.tile{--c:var(--amber);background:color-mix(in oklch,var(--c) 30%,var(--paper));border:0;box-shadow:0 4px 0 color-mix(in oklch,var(--c) 55%,var(--ink) 10%);border-radius:24px;padding:22px 12px 18px;text-align:center;color:var(--ink);font:700 19px/1.15 var(--display);letter-spacing:-.02em;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.tile:hover{transform:translateY(-3px);box-shadow:0 7px 0 color-mix(in oklch,var(--c) 55%,var(--ink) 10%)}
+.tile .av{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 28px/1 var(--display);color:var(--ink);box-shadow:inset 0 -4px 0 rgb(0 0 0 / .08)}
+.tile small{font:500 13px/1.3 var(--body);letter-spacing:0;color:var(--mut)}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.lvl{--w:var(--forest);display:flex;flex-direction:column;padding:0;overflow:hidden;text-align:left;background:var(--w);color:oklch(97% 0.015 85);border:0;border-radius:26px;box-shadow:0 5px 0 color-mix(in oklch,var(--w) 70%,black);min-height:0}
+.lvl:hover{transform:translateY(-4px);box-shadow:0 9px 0 color-mix(in oklch,var(--w) 70%,black)}
+.lvl:active{transform:translateY(2px);box-shadow:0 2px 0 color-mix(in oklch,var(--w) 70%,black)}
+.lvl .art{position:relative;display:block;aspect-ratio:5/3;overflow:hidden}
+.lvl .art svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .6s var(--ease)}
+.lvl:hover .art svg{transform:scale(1.06)}
+.lvl .num{position:absolute;left:16px;top:10px;font:700 clamp(48px,7vw,72px)/1 var(--display);color:oklch(98% 0.01 85);text-shadow:0 4px 18px oklch(20% 0.05 40 / .45)}
+.lvl .info{display:flex;flex-direction:column;gap:6px;padding:16px 18px 20px}
+.lvl .nm{font:700 clamp(20px,2.6vw,24px)/1.1 var(--display);letter-spacing:-.02em}
+.lvl .lv{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500;opacity:.9}
+.pips{display:inline-flex;gap:4px}.pips i{width:9px;height:9px;border-radius:50%;background:oklch(98% 0.01 85 / .3)}.pips i.on{background:var(--amber)}
+.lvl .what{font-size:15px;line-height:1.4;opacity:.88}
+.lvl .tag{align-self:flex-start;margin-top:4px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;background:oklch(98% 0.01 85 / .16)}
+.lvl-level1{--w:oklch(42% 0.08 150)}.lvl-level1 .tag{background:var(--amber);color:var(--ink)}
+.lvl-level2{--w:oklch(45% 0.13 32)}
+.lvl-level3{--w:oklch(33% 0.09 268)}
+.lvl-level4{--w:oklch(34% 0.11 320)}
+.lvl-arcade{--w:oklch(38% 0.07 185);grid-column:1/-1;flex-direction:row}
+.lvl-arcade .art{flex:1.2;aspect-ratio:auto;min-height:170px}
+.lvl-arcade .info{flex:1;justify-content:center}
+@media (max-width:620px){.worlds{grid-template-columns:1fr}.lvl-arcade{flex-direction:column}.lvl-arcade .art{aspect-ratio:5/3;flex:none}}
+@media (prefers-reduced-motion:reduce){.lvl:hover .art svg{transform:none}}
+
+.hm{display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:22px;align-items:start;margin-top:14px}
+.plist2{display:grid;gap:10px}
+.plist2 .tile{flex-direction:row;justify-content:flex-start;min-height:0;padding:12px 16px;gap:14px;text-align:left;font-size:18px;border-radius:20px}
+.plist2 .tile .av{width:48px;height:48px;font-size:22px;flex:none}
+.plist2 .tile small{display:block}
+.sb{background:var(--forest);color:oklch(96% 0.02 85);border-radius:26px;padding:20px 22px 22px}
+.sb h2{margin:0 0 12px;color:oklch(97% 0.015 85);font-size:22px}
+.sb .tabs{background:oklch(36% 0.05 158)}.sb .tabs button{color:oklch(82% 0.03 150)}.sb .tabs button.on{background:var(--amber);color:var(--ink)}
+.sb table th{color:oklch(78% 0.03 150)}.sb td,.sb th{border-color:oklch(38% 0.04 158)}
+.sb td.num b{color:oklch(97% 0.015 85)}
+.sb .pbar{height:8px;border-radius:8px;background:oklch(38% 0.04 158);margin-top:7px;overflow:hidden;max-width:260px}
+.sb .pbar i{display:block;height:100%;border-radius:8px;background:var(--amber)}
+.sb .mut{color:oklch(80% 0.03 150)}
+.hm .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+@media (max-width:720px){.hm{grid-template-columns:1fr}.plist2{grid-template-columns:repeat(2,minmax(0,1fr))}.sb td,.sb th{padding:10px 4px;font-size:14px}}
+.settings{margin-top:22px;background:var(--sand);border-radius:22px;padding:6px 20px}
+.settings summary{cursor:pointer;font:700 17px/1 var(--display);padding:14px 0;list-style:none}
+.settings summary::-webkit-details-marker{display:none}
+.settings summary::after{content:"+";float:right;font-size:22px}.settings[open] summary::after{content:"–"}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}
+.seg{display:inline-flex;gap:4px;padding:4px;background:var(--sand-2);border-radius:999px}
+.seg button{background:transparent;color:var(--mut);box-shadow:none;border:0;min-height:40px;padding:8px 14px}
+.seg button:hover{transform:none;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--forest);color:var(--paper)}
+.err{color:var(--bad);min-height:1.2em;font-size:15px}
+.ok{color:oklch(42% 0.09 182)}
+table{width:100%;border-collapse:collapse}
+td,th{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}
+tr:last-child td{border-bottom:0}
+th{color:var(--mut);font-weight:500;font-size:14px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td.num b{font:700 20px/1 var(--display)}
+.rank{width:40px;font:700 18px/1 var(--display);color:var(--ember)}
+.swrap{display:flex;align-items:center;gap:10px;margin:0;cursor:pointer;color:var(--ink);font-size:14px;font-weight:500}
+.switch{position:relative;width:52px;height:30px;flex:none;display:inline-block}
+.switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;background:oklch(78% 0.02 80);border-radius:30px;transition:.25s;pointer-events:none}
+.switch span:before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:oklch(99% 0.005 85);border-radius:50%;transition:transform .3s var(--ease);box-shadow:0 1px 3px rgb(0 0 0 / .2)}
+.switch input:checked+span{background:var(--teal)}
+.switch input:checked+span:before{transform:translateX(22px)}
+.switch input:focus-visible+span{outline:3px solid var(--teal);outline-offset:2px}
+.swl{min-width:8.5em}
+.prow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.prow:last-child{border-bottom:0}
+.prow .nm{flex:1;min-width:120px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:18px;font-weight:600}
+.chip small{color:var(--mut);font-weight:400;font-size:13px;margin-left:6px}
+#play{position:fixed;inset:0;background:oklch(18% 0.03 158);display:none;z-index:10}
+#play iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#play .back{position:absolute;left:10px;top:10px;z-index:2;background:oklch(30% 0.05 158 / .9);color:oklch(96% 0.02 85);border:1px solid oklch(45% 0.05 158);box-shadow:none;padding:8px 14px;min-height:40px;font-size:15px}
+.hide{display:none!important}
+.homelink{display:inline-block;color:var(--mut);font-size:15px;text-decoration:none;margin:0 0 6px}
+.homelink:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* keep every name and label inside its box on any screen */
+.tile .pn{min-width:0;max-width:100%}
+.plist2 .tile .pn{flex:1}
+.fit{display:block;white-space:nowrap;overflow:hidden;max-width:100%}
+.fit.wrap{white-space:normal;overflow-wrap:anywhere}
+.tile,.prow .nm{overflow-wrap:anywhere}
+button,td{overflow-wrap:break-word}
+.tabs button{white-space:nowrap;padding-left:8px;padding-right:8px}
+@media (max-width:720px){.plist2 .tile{padding:10px 12px;gap:10px;font-size:17px}.plist2 .tile .av{width:40px;height:40px;font-size:19px}.sb{padding:18px 14px 18px}.sb .tabs button{font-size:14px}}
+@media (max-width:380px){.plist2{grid-template-columns:1fr}.sb th{font-size:12.5px}}
+
+.lvl.locked{cursor:not-allowed;box-shadow:0 5px 0 oklch(30% 0.01 150)}
+.lvl.locked,.lvl.locked:hover{background:oklch(40% 0.012 150);transform:none}
+.lvl.locked .art > svg{filter:grayscale(1) brightness(.55) contrast(.9)}
+.lvl.locked:hover .art svg{transform:none}
+.lvl.locked .num{opacity:.45}
+.lvl .padlock{position:absolute;inset:0;display:grid;place-items:center;color:oklch(92% 0.05 85)}
+.lvl .padlock svg{position:static;width:30%;max-width:84px;height:auto;filter:drop-shadow(0 6px 14px rgb(0 0 0 / .5));animation:lk-in .5s var(--ease) both}
+.lvl .unl{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.4;opacity:.92}
+.lvl .unl b{font:700 15px/1.25 var(--display);letter-spacing:-.01em;color:oklch(90% 0.08 85)}
+.lvl.nope{animation:lk-nope .4s}
+@keyframes lk-in{from{transform:scale(.6) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes lk-nope{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media (prefers-reduced-motion:reduce){.lvl .padlock svg,.lvl.nope{animation:none}}
+.lkl{min-width:11em}
+</style><link rel="stylesheet" href="../visuals.css?v=6"></head><body><main><a href="index.html">← Gameplay design review</a><p class="mut">SAMPLE PROGRESS · NO ACCOUNT OR FAMILY DATA</p><h1 id="player"></h1><p>This uses the same world-card and unlock functions as the family app. Level 1 and the Arcade start open.</p><div class="row"><button id="earn">Try the first unlock milestone</button><button class="ghost" id="switch">Switch sample player</button><button class="ghost" id="reset">Reset sample</button></div><p id="status" role="status"></p><div id="worlds" class="worlds"></div></main><script>(()=>{
+const memory=new Map(),localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,String(v))};
+const session={user:{user_metadata:{}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const LEVELS = [
+    { id: "level1", file: "levels/level1.html", name: "Level 1", sub: "Fern Valley", counts: true },
+    { id: "level2", file: "levels/level2.html", name: "Level 2", sub: "Redrock Ridge", counts: true },
+    { id: "level3", file: "levels/level3.html", name: "Level 3", sub: "Starfall Harbour", counts: true },
+    { id: "level4", file: "levels/level4.html", name: "Level 4", sub: "Big Screen City", counts: true },
+    { id: "arcade", file: "levels/arcade.html", name: "Arcade", sub: "Bonus games", counts: true },
+  ];
+  const GAME_NAMES = {
+    "l1-gate1": "Stone gate", "l1-gate2": "River gate", "l1-craft": "Workbench", "l1-cave": "The cave", "l1-sky": "Sky Run", "l1-kart": "Kart race",
+    "a-maze": "Glow Maze", "a-quiz": "Quiz Raid", "a-sky": "Sky Forts",
+    "l2-moto": "Ridge Rally", "l2-search": "Quarry Word Hunt", "l2-stack": "Letter Drop",
+    "l3-boat": "Canyon Jet", "l3-crack": "Star Code", "l3-rocket": "Rocket Run",
+    "l4-board": "Wild Board", "l4-climb": "Gecko's Climb", "l4-crew": "Sparkbot Workshop", "l4-dash": "City Dash", "l4-flight": "Kingfisher Flight",
+  };
+  const COLORS = ["#5eead4", "#fbbf24", "#93c5fd", "#f9a8d4", "#a7f3d0", "#fdba74", "#c4b5fd", "#fca5a5", "#bef264", "#67e8f9"];
+
+  const WORLD = {
+    level1: { what: "Two-syllable words and compound words, with pictures", pips: 1, tag: "Start here · counts on the scoreboard" },
+    level2: { what: "Blends, digraphs, vowel teams and magic e", pips: 2, tag: "Counts on the scoreboard" },
+    level3: { what: "Long words, look-alikes and short sentences", pips: 3, tag: "Counts on the scoreboard" },
+    level4: { what: "Adding endings and tricky joining words", pips: 4, tag: "Counts on the scoreboard" },
+    arcade: { what: "Glow Maze, Quiz Raid and Sky Forts", pips: 0, tag: "Bonus games · counts on the scoreboard" },
+  };
+
+const ART=Object.fromEntries(LEVELS.map(l=>[l.id,'<span class="world-poster world-'+l.id+'" aria-hidden="true"></span>']));
+  const PASS_MIN = 15, PASS_RATE = 0.5, ORDER = ["level1", "level2", "level3", "level4"];
+  const lockMap = () => (session && session.user && session.user.user_metadata && session.user.user_metadata.ll_lock) || {};
+  const locksOn = (p) => { const m = lockMap(); return Object.prototype.hasOwnProperty.call(m, p.id) ? !!m[p.id] : !p.is_parent; };
+  const passed = (b) => !!b && b.tried >= PASS_MIN && b.points / b.tried >= PASS_RATE;
+  const progKey = (p) => "ll.prog." + p.id;
+  function openLevels(p, by) {
+    if (!locksOn(p)) {
+      const open = new Set(LEVELS.map((l) => l.id));
+      try { localStorage.setItem("ll.access." + p.id, JSON.stringify([...open])); } catch (_) {}
+      return open;
+    }
+    let earned = [];
+    try { const saved = JSON.parse(localStorage.getItem("ll.earned." + p.id) || "[]"); if (Array.isArray(saved)) earned = saved; } catch (_) {}
+    const open = new Set(["level1", "arcade"]);
+    for (let i = 1; i < ORDER.length; i++) {
+      if (earned.includes(ORDER[i]) || passed(by[ORDER[i - 1]])) open.add(ORDER[i]); else break;
+    }
+    try {
+      localStorage.setItem("ll.earned." + p.id, JSON.stringify([...open]));
+      localStorage.setItem("ll.access." + p.id, JSON.stringify([...open]));
+    } catch (_) {}
+    return open;
+  }
+  function rememberTurn(p, level, result) {
+    let by = {};
+    try { by = JSON.parse(localStorage.getItem(progKey(p)) || "{}") || {}; } catch (_) {}
+    const b = by[level] || (by[level] = { points: 0, tried: 0 });
+    b.tried = (Number(b.tried) || 0) + 1;
+    b.points = (Number(b.points) || 0) + (result === "read" ? 1 : 0);
+    try { localStorage.setItem(progKey(p), JSON.stringify(by)); } catch (_) {}
+    openLevels(p, by);
+  }
+  async function levelProgress(p) {
+    // Flush before asking the server for totals. If an upload is still pending,
+    // retain the local earned milestone instead of replacing it with stale data.
+    await flush();
+    if (pending.some(attempt => attempt.player_id === p.id)) {
+      try { return JSON.parse(localStorage.getItem(progKey(p)) || "{}") || {}; } catch (_) { return {}; }
+    }
+    const { data, error } = await sb.rpc("points_by_game", { p_player: p.id, since: null });
+    if (error) throw error;
+    const by = {};
+    for (const r of data || []) { const b = by[r.level] || (by[r.level] = { points: 0, tried: 0 }); b.points += Number(r.points) || 0; b.tried += Number(r.tried) || 0; }
+    try { localStorage.setItem(progKey(p), JSON.stringify(by)); } catch (_) {}
+    return by;
+  }
+  const LOCK_SVG = '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><rect x="13" y="27" width="38" height="29" rx="7" fill="currentColor"/><circle cx="32" cy="39" r="4.5" fill="#1b2a22"/><path d="M32 41v7" stroke="#1b2a22" stroke-width="4" stroke-linecap="round"/></svg>';
+  function worldCards(p, by) {
+    const open = openLevels(p, by);
+    return LEVELS.map((l, i) => { const w = WORLD[l.id] || {}; const n = l.id === "arcade" ? "★" : String(i + 1);
+      const locked = !open.has(l.id);
+      const prev = locked ? LEVELS[i - 1] : null, pb = prev ? by[prev.id] : null;
+      const so = pb && pb.tried ? ` So far: ${pb.tried} ${pb.tried === 1 ? "word" : "words"}, ${Math.round((pb.points / pb.tried) * 100)}% right.` : "";
+      return `<button class="lvl lvl-${l.id}${locked ? " locked" : ""}" data-l="${l.id}"${locked ? ` aria-disabled="true" aria-label="${esc(l.name + ", " + l.sub + ", locked. Unlock by completing " + prev.name)}"` : ""}>
+  <span class="art" aria-hidden="true">${ART[l.id] || ""}<span class="num">${n}</span>${locked ? `<span class="padlock">${LOCK_SVG}</span>` : ""}</span>
+  <span class="info"><span class="nm">${esc(l.sub)}</span><span class="lv">${esc(l.name)}${w.pips ? ` <span class="pips" aria-label="difficulty ${w.pips} of 4">${"<i class=on></i>".repeat(w.pips)}${"<i></i>".repeat(4 - w.pips)}</span>` : ""}</span>
+  ${locked
+    ? `<span class="unl"><b>Unlock by completing the previous level</b><span>Read ${PASS_MIN} words in ${esc(prev.name)} with half of them right.${so}</span></span>`
+    : `<span class="what">${esc(w.what || "")}</span><span class="tag">${esc(w.tag || (l.counts ? "Counts on the scoreboard" : "Not on the scoreboard yet"))}</span>`}</span>
+</button>`; }).join("");
+  }
+
+const players=[{id:'sample-one',name:'Sample player one',is_parent:false},{id:'sample-two',name:'Sample player two',is_parent:false}];let index=0;
+function render(){const p=players[index],by=JSON.parse(localStorage.getItem(progKey(p))||'{}');document.getElementById('player').textContent=p.name;document.getElementById('worlds').innerHTML=worldCards(p,by);document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{document.getElementById('status').textContent=b.getAttribute('aria-disabled')==='true'?'This world is locked. Complete the previous milestone first.':'This world is available. Use the gameplay review page to play.';});}
+document.getElementById('earn').onclick=()=>{const p=players[index];for(let n=0;n<15;n++)rememberTurn(p,'level1',n<8?'read':'assisted');render();document.getElementById('status').textContent='15 attempts, 8 first-time correct: Level 2 opens. Levels 3 and 4 remain locked.';};
+document.getElementById('switch').onclick=()=>{index=1-index;render();document.getElementById('status').textContent='Switched sample player. Each has separate progress.';};
+document.getElementById('reset').onclick=()=>{memory.clear();render();document.getElementById('status').textContent='Sample progress reset.';};render();})();</script></body></html>

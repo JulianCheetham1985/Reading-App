@@ -1,0 +1,40 @@
+/* Shared presentation layer. Reading tasks and game state are untouched. */
+.ll-screen,.sh-boot,.sh-modal{touch-action:pan-y pinch-zoom}
+.lvl .art{isolation:isolate;background:#173e58}
+.lvl .art::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,#061c3d44,transparent 45%,#061c3d33)}
+.lvl .art::after{content:"↗";position:absolute;right:18px;bottom:18px;z-index:2;display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff88;border-radius:50%;background:#102f4566;color:white;font:500 25px system-ui;box-shadow:0 4px 12px #102f4544;transition:background .2s}
+.lvl:hover .art::after{background:#ffffff44}
+.lvl .art svg,.lvl .art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.lvl:hover .art img{transform:scale(1.045)}
+.lvl{border:1px solid #ffffff55;box-shadow:0 5px 0 color-mix(in srgb,var(--w) 70%,#081729),0 16px 32px #183f4020}
+.lvl .num{font-size:24px;top:16px;left:16px;padding:8px 14px;border:1px solid #ffffff66;border-radius:12px;background:#12273d88;z-index:2;text-shadow:none;backdrop-filter:blur(8px)}
+.lvl .info{padding:22px 24px 24px;background:linear-gradient(120deg,#ffffff0c,transparent)}
+.lvl .nm{font-size:clamp(22px,3vw,30px)}
+.lvl .what{opacity:1;color:#f0f5ed;line-height:1.65}
+.lvl .lv{opacity:1;color:#e0f0ea}
+.lvl .tag{padding:7px 12px;margin-top:8px}
+.worlds{gap:26px}
+.world-poster{position:absolute;inset:0;display:block;background-image:url('assets/world-keyart.png');background-size:500% auto;background-position:var(--world-x,0%) var(--world-y,50%);background-repeat:no-repeat;background-color:#172d3a}
+.world-level1{--world-x:0%;--world-y:55%}.world-level2{--world-x:25%;--world-y:58%}.world-level3{--world-x:50%;--world-y:56%}.world-level4{--world-x:75%;--world-y:47%}.world-arcade{--world-x:100%;--world-y:47%}
+.lvl{border-radius:12px}.lvl .nm{font-family:Lexend,system-ui,sans-serif;letter-spacing:-.03em;font-weight:600}.lvl .info{background:#112b38}.lvl .tag{border-radius:4px}
+.lvl.locked .world-poster{filter:grayscale(1) brightness(.55) contrast(.9)}
+.lvl.locked .info{background:#343d40}
+.lvl:hover .world-poster{transform:scale(1.035);transition:transform .5s}.lvl.locked:hover .world-poster{transform:none}
+.lvl.locked .art>img{filter:grayscale(1) brightness(.55) contrast(.9)}
+.lvl.locked:hover .art img{transform:none}
+.lvl.locked .art::after{display:none}
+.llt-banner{height:190px!important}
+.llt-banner img{width:100%;height:100%;display:block;object-fit:cover;object-position:center 55%}
+.ll-card:has(.llt-banner){box-shadow:0 28px 90px #0006,inset 0 1px 0 #ffffff33}
+.ll-card:has(.llt-banner) .ll-btn[data-a="play"]{border-radius:16px;border:1px solid #ffffff55;box-shadow:0 5px 0 color-mix(in srgb,var(--llt-a) 55%,#000),0 10px 28px color-mix(in srgb,var(--llt-a) 25%,transparent)}
+.sh-boot{background:linear-gradient(90deg,#071f33aa,#071f3300),url('assets/level1.svg') center/cover!important}
+.sh-start{background:#102f3be8!important;border-color:#c7f5de55!important;box-shadow:0 30px 90px #061c3d66,inset 0 1px 0 #ffffff22!important}
+.sh-title{color:#fff3cc;text-shadow:0 4px 0 #082d3d}
+.sh-over{color:#8ff0d9!important;font-weight:700}
+.sh-start .sh-primary{color:#172c35;background:linear-gradient(#ffe5a0,#ffc658);border:1px solid #fff3bd;box-shadow:0 5px 0 #ac6a26,0 12px 30px #ffc65825;border-radius:15px;min-height:58px;padding-inline:32px}
+.sh-start .sh-primary:hover{background:#ffdfa0;transform:translateY(-2px)}
+.sh-start .sh-primary:active{transform:translateY(3px);box-shadow:0 2px 0 #ac6a26}
+.sh-player,.sh-flame,.sh-iconbtn.sh-panel{border-color:#98e7dc44;box-shadow:0 8px 24px #081f3444,inset 0 1px 0 #ffffff11}
+.sh-bar i{background:linear-gradient(90deg,#2dd4bf,#b9ee86)}
+@media(max-width:620px){.worlds{gap:20px}.lvl .info{padding:18px 20px}.llt-banner{height:150px!important}}
+@media(prefers-reduced-motion:reduce){.lvl:hover,.lvl:hover .art img,.lvl:hover .world-poster,.sh-start .sh-primary:hover{transform:none}.lvl,.lvl .art img,.world-poster,.sh-start .sh-primary{transition:none!important}}
