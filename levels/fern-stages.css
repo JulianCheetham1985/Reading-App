@@ -1,0 +1,44 @@
+/* One set of surfaces across Fern Valley, with separate colour cues for each route. */
+#overlay:not(:empty){z-index:4}
+#app:has(.sh-modal,.rc-scrim) #hud{visibility:hidden}
+#overlay .sh-modal,#overlay .rc-scrim{background:linear-gradient(165deg,#051b2870,#04141896);backdrop-filter:blur(5px)}
+#overlay .sh-sheet{background:linear-gradient(145deg,#183444f7,#091e29fc)!important;border:1px solid #ffda9354!important;border-radius:20px!important;box-shadow:0 32px 86px #04162488}
+#overlay .sh-sheet .sh-primary,#overlay .sh-sheet button[aria-checked=true]{background:#ffcc76;color:#102635}
+#overlay .sh-sheet .sh-select{background:#0e2231;border:1px solid #b4d8e04f}
+#overlay .sh-sheet h3{color:#bde1dc}
+#app .rc-card{border:1px solid #fff5dc;border-radius:20px;box-shadow:0 22px 72px #011a2b80;background:linear-gradient(150deg,#fffdf6,#f2eedf)}
+#app .rc-head{font-weight:600;color:#214758;line-height:1.4}
+#app .rc-head::before{background:#c48325}
+#app .rc-btn{border-radius:12px}
+#app .rc-primary{background:#116960;color:white}
+#app .rc-btn.rc-second{background:#183b49;color:#f5fffd;box-shadow:0 3px 0 #0b2636}
+#app .rc-tray .rc-tile:not(.rc-used){box-shadow:0 4px 0 #c4b394,0 7px 10px #55321012;border:1px solid #d8cdb8}
+#app .rc-tray .rc-tile:not(.rc-used):hover{border-color:#2d837a}
+#app .rc-slot.rc-next{background:#d8f0eb}
+.cv-root{--route:#8ce8db;--route-border:#71d9cf63}
+.sr-root{--route:#ffd692;--route-border:#ffe0a557}
+.kr-root{--route:#ffcb72;--route-border:#f6ba6970}
+#cave :is(.cv-glass,.kr-glass,.sr-glass){
+  background:linear-gradient(145deg,#183344f5,#0a1e2af5)!important;
+  border:1px solid var(--route-border)!important;border-radius:14px!important;
+  box-shadow:0 7px 20px #0315203d!important;color:#fffdf5
+}
+#cave :is(.cv-time,.kr-pos,.sr-time,.kr-lap,.sr-k,.cv-stones){color:var(--route)}
+#cave :is(.cv-hear,.sr-hear,.cv-primary,.sr-primary,.kr-primary){background:var(--route)!important;color:#102736!important;border-radius:10px!important}
+#cave :is(.cv-tip,.kr-tip,.sr-tip){line-height:1.45;font-weight:500}
+#cave :is(.sr-finish,.kr-finish,.cv-finish){border-radius:20px!important}
+#cave button:focus-visible{outline:3px solid var(--route);outline-offset:3px}
+#cave :is(.sr-slot,.cv-slot){border-radius:12px}
+#cave .kr-count{color:#ffcd70;text-shadow:0 4px 0 #38271c,0 4px 15px #21201a70}
+@media(min-width:860px) and (min-height:640px){
+  #app .rc-card{margin-bottom:4vh}
+  #app .rc-tray{gap:16px}
+  #app .sh-sheet.sh-menu{padding:25px 28px}
+}
+@media(prefers-reduced-motion:reduce){
+  #app :is(.sh-modal,.sh-sheet,.rc-scrim,.rc-card,.kr-tip,.sr-tip,.cv-tip){animation:none!important}
+}
+.review-route{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 15px;font:500 15px Lexend,system-ui;color:#e3eeec}
+.review-route select{font:inherit;color:#fff8e7;background:#112e3b;border:1px solid #abcfcfa6;padding:9px 12px;min-width:58%;border-radius:8px}
+#boot.sh-boot:has(.review-route){overflow-y:auto;align-items:safe center}
+@media(max-height:680px){.sh-start:has(.review-route){padding:18px 26px!important}.sh-start:has(.review-route) .sh-ctl{margin:10px 0}.review-route{margin-bottom:10px}}

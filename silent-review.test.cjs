@@ -9,7 +9,7 @@ const context={window,location:{search:'?silent=1&player=demo-player'},URLSearch
 vm.runInNewContext(source,context);
 const output=new window.AudioContext().destination;
 assert.equal(output.gain.value,0);assert.equal(output.target.type,'speaker');
-assert.equal(writes.get('p:demo-player:ll.music'),'0');assert.equal(writes.get('p:demo-player:ll.mute'),'1');
+assert.equal(writes.size,0,'Silent previews must leave the player’s sound preferences alone');
 const normal={window:{AudioContext:Audio},location:{search:''},URLSearchParams,localStorage:{setItem(){throw Error('normal mode must not write')}}};
 vm.runInNewContext(source,normal);assert.equal(normal.window.AudioContext,Audio);
 console.log('Silent review routes effects to zero gain; player music/voice are muted; normal play is unchanged.');

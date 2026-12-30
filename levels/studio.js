@@ -1,0 +1,239 @@
+/* Shared music and recorded speech. The game still owns its preferences,
+   quest timing, speech promises and microphone. No spoken input leaves this module. */
+window.RQStudio = (() => {
+  const page = document.currentScript.dataset.world;
+  const first = page === 'level1';
+  const query = new URLSearchParams(location.search);
+  const silent = query.get('silent') === '1';
+  const bank = '../assets/audio/';
+  const tracks = {
+    island:'fern', cave:'puzzle', sky:'flight', kart:'chase',
+    ridge:'ridge', rally:'chase', quarry:'puzzle', drop:'arcade',
+    harbour:'harbour', canyon:'chase', orbit:'flight', code:'puzzle',
+    city:'city', hero:'flight', dash:'chase', jungle:'fern', gecko:'puzzle', workshop:'ridge',
+    arcade:'arcade', glow:'ridge', raid:'city', forts:'flight'
+  };
+  const welcome = {level1:0,level2:1,level3:2,level4:3,arcade:4};
+  const player = query.get('player') || '';
+  const prefix = /^[A-Za-z0-9-]{1,40}$/.test(player) ? 'p:'+player+':' : '';
+  const stored = key => { try { return localStorage.getItem(prefix+key) ?? localStorage.getItem(key); } catch { return null; } };
+  const normalize = s => String(s).trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
+  const guide=first?'fv-guide':'guide';
+  const sample = 'kia ora! this is your reading voice';
+  const files = new Map();
+  let ctx, mix, musicBus, filter, playing, theme, desired, ducking=0, ready=false;
+  let speech, music, selected, lastVoice=0, voiceNode, unlockDone=false;
+  let generation=0, script, open=true, welcomeDone=false;
+  const Context = window.AudioContext || window.webkitAudioContext;
+  function fetchOK(url){
+    return fetch(bank+url).then(r=>{ if(!r.ok)throw Error(url);return r; });
+  }
+  function buffer(name) {
+    if(!files.has(name)) {
+      const job=fetchOK(name+'.mp3').then(r=>r.arrayBuffer()).then(data=>ctx.decodeAudioData(data))
+        .catch(()=>{ files.delete(name);return null; });
+      files.set(name,job);
+      // Only retain a few decoded stems, especially on tablets.
+      for(const key of files.keys()){
+        if(files.size<=4)break;
+        if(key!==name&&key!==desired&&key!==guide)files.delete(key);
+      }
+    }
+    return files.get(name);
+  }
+  function unlock() {
+    if(!ctx||silent)return;
+    unlockDone=true;
+    if(ctx.state!=='running')ctx.resume().catch(()=>{});
+    if(desired&&!playing)change(desired);
+  }
+  const muted=()=>silent || (first ? stored('ll.mute')==='1' : speech.isMuted());
+  function volume(){
+    const n=first ? ({off:0,low:.29,medium:.56}[music.level()]??.29) : music.volume();
+    return first ? n : .68*Math.pow(n,1.18);
+  }
+  function ramp(param,value,tau){
+    const t=ctx.currentTime;
+    param.cancelScheduledValues(t);
+    param.setTargetAtTime(value,t,tau);
+  }
+  function balance(){
+    ramp(musicBus.gain,volume()*(ducking ? .24:1),ducking ? .026:.19);
+    ramp(filter.frequency,ducking?2900:19000,ducking ? .032:.24);
+  }
+  function dip(on){ducking=Math.max(0,ducking+(on?1:-1));balance();}
+  function fade(track,seconds){
+    if(!track)return;
+    const t=ctx.currentTime;
+    const a=track.fader.gain;
+    if(a.cancelAndHoldAtTime)a.cancelAndHoldAtTime(t);
+    else {const v=a.value;a.cancelScheduledValues(t);a.setValueAtTime(v,t);}
+    a.linearRampToValueAtTime(0,t+seconds);
+    track.src.stop(t+seconds+.02);
+  }
+  async function change(name) {
+    desired=name;
+    const id=++generation;
+    if(!name||!volume()||!open){
+      fade(playing,.12);playing=null;return;
+    }
+    if(playing?.name===name){balance();return;}
+    const data=await buffer(name);
+    if(id!==generation||!data||!open||!unlockDone)return;
+    const src=ctx.createBufferSource(),fader=ctx.createGain();
+    src.buffer=data;src.loop=true;
+    src.connect(fader).connect(musicBus);
+    const now=ctx.currentTime;
+    // Fade across the outgoing tail. Each cue loops on an integral bar count.
+    const start=now+(playing ? .22:.015);
+    fader.gain.setValueAtTime(0,now);
+    fader.gain.setValueAtTime(0,start);
+    fader.gain.linearRampToValueAtTime(1,start+(playing ? .46:.13));
+    fade(playing,.55);
+    src.start(start);
+    playing={name,src,fader};
+    balance();
+  }
+  function cancelVoice(){
+    ++lastVoice;
+    if(voiceNode){
+      const v=voiceNode;voiceNode=null;
+      ramp(v.gain.gain,0,.004);
+      v.source.stop(ctx.currentTime+.024);
+      v.done();
+    }
+  }
+  const timeout=(p,ms)=>new Promise(resolve=>{
+    const id=setTimeout(()=>resolve(null),ms);
+    p.then(value=>{clearTimeout(id);resolve(value);},()=>{clearTimeout(id);resolve(null);});
+  });
+  async function say(text,options,original,isGuide=false) {
+    if(muted())return 'muted';
+    if(!open || document.hidden)return 'none';
+    const key=normalize(text);
+    if(!key)return 'empty';
+    const lookup=first&&/^final lap\. beat \d+ \d+ to win the gold chest$/.test(key)?'@lap':key==='kia ora. this is your reading voice' ? sample : key;
+    if(isGuide&&(voiceNode||ducking))return;
+    cancelVoice();
+    const id=lastVoice;
+    const use=selected && !key.includes('___');
+    const row=use&&(await timeout(script,350))?.[lookup];
+    const data=row&&await timeout(buffer(row[0]),isGuide?1900:700);
+    if(id!==lastVoice||muted()||document.hidden||!open)return 'muted';
+    if(!data||ctx.state!=='running'){
+      if(isGuide)return;
+      dip(true);
+      try{return await original(text,options);}finally{dip(false);}
+    }
+    if(!isGuide)originalStop();
+    const source=ctx.createBufferSource(),gain=ctx.createGain();
+    source.buffer=data;
+    gain.gain.value=.84;
+    source.connect(gain).connect(mix);
+    dip(true);
+    try{
+      await new Promise(resolve=>{
+        const done=()=>{if(voiceNode?.source===source)voiceNode=null;resolve();};
+        voiceNode={source,gain,done};
+        source.onended=done;
+        source.start(ctx.currentTime+.038,row[1],row[2]);
+      });
+      return 'phone';
+    }finally{dip(false);}
+  }
+  let originalStop;
+  let strike=0, lastHit=-1;
+  function pickup(size){
+    if(!ready||ctx.state!=='running')return false;
+    const now=ctx.currentTime;
+    if(now-lastHit<.063)return true;
+    if(now-lastHit>1.3)strike=0;
+    lastHit=now;
+    const notes=theme==='cave'?[72,75,77,79,80]:[69,74,76,78,81];
+    const note=notes[strike++%notes.length];
+    const pitches=size>1?[notes[1],notes[2],notes[4]]:[note];
+    pitches.forEach((m,index)=>{
+      const at=now+.009+index*.091;
+      for(const [partial,level,ring] of [[1,.072,.42],[2.003,.021,.19],[3.94,.01,.088]]){
+        const o=ctx.createOscillator(),g=ctx.createGain();
+        o.frequency.value=440*2**((m-69)/12)*partial;
+        g.gain.setValueAtTime(.0001,at);
+        g.gain.linearRampToValueAtTime(level*(ducking ? .32:1),at+.006);
+        g.gain.exponentialRampToValueAtTime(.0001,at+ring);
+        o.connect(g).connect(mix);o.start(at);o.stop(at+ring+.015);
+      }
+    });
+    return true;
+  }
+  function connect(m,s){
+    if(!Context||!/^https?:$/.test(location.protocol)||ready)return;
+    music=m;speech=s;
+    if(silent){s.speak=async()=> 'muted';s.prime=()=>{};m.play=()=>{};return;}
+    try{
+      ctx=new Context();
+      mix=ctx.createDynamicsCompressor();
+      mix.threshold.value=-4;mix.ratio.value=6;mix.knee.value=3;mix.attack.value=.004;mix.release.value=.19;
+      mix.connect(ctx.destination);
+      filter=ctx.createBiquadFilter();filter.type='lowpass';filter.Q.value=-4;
+      musicBus=ctx.createGain();musicBus.connect(filter).connect(mix);
+    }catch{return;}
+    ready=true;
+    script=fetchOK(first?'fern-reader.json':'reader.json').then(r=>r.json()).catch(()=>null);
+    const classic=s.speak.bind(s);
+    originalStop=s.stop.bind(s);
+    selected=!first||!stored('rd.voice')||stored('rd.voice')==='studio';
+    s.stop=()=>{cancelVoice();originalStop();};
+    // The reveal animation can ask again while the same word is still sounding.
+    let current;
+    s.speak=(text,options)=>{
+      if(current&&current.id===lastVoice&&current.key===normalize(text))return current.promise;
+      const promise=say(text,options,classic);
+      current={key:normalize(text),id:lastVoice,promise};
+      const release=()=>{if(current?.promise===promise)current=null;};
+      promise.then(release,release);return promise;
+    };
+    if(first){
+      const oldLabel=s.voiceLabel.bind(s),oldList=s.voices.bind(s),oldChoose=s.setVoice.bind(s);
+      s.voiceLabel=()=>selected?'Adventure guide':oldLabel();
+      s.voices=()=>[{name:'studio',label:'Adventure guide',lang:'en-NZ'},...oldList()];
+      s.setVoice=name=>{s.stop();selected=name==='studio';return oldChoose(selected?'':name);};
+      const set=m.setLevel.bind(m);
+      m.setLevel=value=>{const r=set(value);balance();change(desired);return r;};
+      m.playing=()=>!!playing;
+      m.mood=()=>theme;
+    }else{
+      const set=m.setVolume.bind(m);
+      m.setVolume=value=>{set(value);balance();change(desired);};
+      Object.defineProperty(m,'theme',{get:()=>theme});
+    }
+    m.play=value=>{
+      if(first&&theme!==value&&theme)cancelVoice();
+      theme=value;
+      change(tracks[value]||null);
+    };
+    m.stop=()=>m.play(null);
+    m.duck=value=>dip(first?value>0:value);
+    balance();
+    if(!muted())buffer(guide);
+    if(first&&volume())buffer('fern');
+    if(first&&selected&&!muted())buffer('fv-words');
+    for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,unlock,{capture:true,passive:true});
+    document.addEventListener('click',event=>{
+      if(!welcomeDone&&event.target.closest('.sh-play,[data-a="play"]')){
+        welcomeDone=true;
+        const version=lastVoice;
+        setTimeout(()=>{
+          if(version===lastVoice&&selected&&!muted()&&!document.querySelector('.sr-root,.kr-root,.cv-root,.rc-card'))say('@'+welcome[page],null,null,true);
+        },420);
+      }else if(event.target.closest('.ll-game,.sh-iconbtn,.sh-act,[data-a="back"],.ll-ghost'))cancelVoice();
+    },true);
+    const hide=()=>{open=false;s.stop();ctx.suspend().catch(()=>{});};
+    const show=()=>{open=true;if(unlockDone)unlock();};
+    document.addEventListener('visibilitychange',()=>document.hidden?hide():show());
+    window.addEventListener('pagehide',hide);window.addEventListener('pageshow',show);
+  }
+  function cue(index){
+    if(ready&&selected&&!muted())say('@'+index,null,null,true);
+  }
+  return {connect,cue,pickup};
+})();

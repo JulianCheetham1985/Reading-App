@@ -14,11 +14,6 @@ if (new URLSearchParams(location.search).get('silent') === '1') {
     };
   }
   try {
-    const player = new URLSearchParams(location.search).get('player');
-    const prefix = player && /^[A-Za-z0-9-]{1,40}$/.test(player) ? `p:${player}:` : '';
-    localStorage.setItem(prefix+'ll.music','0');
-    localStorage.setItem(prefix+'ll.mute','1');
-    localStorage.setItem('fv.music','off');
     if(window.speechSynthesis){window.speechSynthesis.cancel();window.speechSynthesis.speak=()=>{};}
   } catch (_) {}
 }
