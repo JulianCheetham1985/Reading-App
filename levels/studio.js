@@ -229,6 +229,19 @@ window.RQStudio = (() => {
       if(first&&theme!==value&&theme)cancelVoice();
       theme=value;
       change(tracks[value]||null);
+      if(first&&value==='island'&&!welcomeDone){
+        welcomeDone=true;
+        const start=document.querySelector('.review-route select')?.value;
+        if(start&&start!=='island')return;
+        // Issue the greeting after the actual island starts, even when the
+        // initial Web Audio resume takes longer than the first painted frame.
+        const speakWelcome=()=>{
+          if(!open||muted()||theme!=='island'||!selected||document.hidden)return;
+          if(document.querySelector('.sh-modal,.rc-scrim,.sr-root,.kr-root,.cv-root'))return;
+          cue(0);
+        };
+        Promise.all([ctx.resume(),script,buffer(guide)]).then(()=>setTimeout(speakWelcome,480)).catch(()=>{});
+      }
     };
     m.stop=()=>m.play(null);
     m.duck=value=>dip(first?value>0:value);
@@ -238,7 +251,7 @@ window.RQStudio = (() => {
     if(first&&selected&&!muted())buffer('fv-words');
     for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,unlock,{capture:true,passive:true});
     document.addEventListener('click',event=>{
-      if(!welcomeDone&&event.target.closest('.sh-play,[data-a="play"]')){
+      if(!first&&!welcomeDone&&event.target.closest('[data-a="play"]')){
         welcomeDone=true;
         const version=lastVoice;
         setTimeout(()=>{
