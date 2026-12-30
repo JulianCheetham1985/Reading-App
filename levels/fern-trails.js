@@ -138,7 +138,11 @@ window.FernTrails=(()=>{
     }
     const label=document.createElement('label');
     label.className='review-route';label.append('Start at',select);
-    boot.querySelector('.sh-play')?.before(label);
+    const audio=document.createElement('label');
+    audio.className='review-audio';
+    const check=document.createElement('input');check.type='checkbox';check.checked=true;
+    audio.append(check,'Play music and voice');
+    boot.querySelector('.sh-play')?.before(label,audio);
   }
   function openReview(boot,routes){
     if(!review)return;

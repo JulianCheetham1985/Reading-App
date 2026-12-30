@@ -15,6 +15,8 @@ window.RQStudio = (() => {
   };
   const welcome = {level1:0,level2:1,level3:2,level4:3,arcade:4};
   const player = query.get('player') || '';
+  const review=first&&window.parent===window&&!query.has('player')&&(query.has('review')||location.protocol==='file:');
+  let reviewSpeech=true;
   const prefix = /^[A-Za-z0-9-]{1,40}$/.test(player) ? 'p:'+player+':' : '';
   const stored = key => { try { return localStorage.getItem(prefix+key) ?? localStorage.getItem(key); } catch { return null; } };
   const normalize = s => String(s).trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
@@ -47,7 +49,7 @@ window.RQStudio = (() => {
     if(ctx.state!=='running')ctx.resume().catch(()=>{});
     if(desired&&!playing)change(desired);
   }
-  const muted=()=>silent || (first ? stored('ll.mute')==='1' : speech.isMuted());
+  const muted=()=>silent || (review ? !reviewSpeech : first ? stored('ll.mute')==='1' : speech.isMuted());
   function volume(){
     const n=first ? ({off:0,low:.29,medium:.56}[music.level()]??.29) : music.volume();
     return first ? n : .68*Math.pow(n,1.18);
@@ -181,7 +183,7 @@ window.RQStudio = (() => {
     script=fetchOK(first?'fern-reader.json':'reader.json').then(r=>r.json()).catch(()=>null);
     const classic=s.speak.bind(s);
     originalStop=s.stop.bind(s);
-    selected=!first||!stored('rd.voice')||stored('rd.voice')==='studio';
+    selected=review||!first||!stored('rd.voice')||stored('rd.voice')==='studio';
     s.stop=()=>{cancelVoice();originalStop();};
     // The reveal animation can ask again while the same word is still sounding.
     let current;
@@ -197,8 +199,25 @@ window.RQStudio = (() => {
       s.voiceLabel=()=>selected?'Adventure guide':oldLabel();
       s.voices=()=>[{name:'studio',label:'Adventure guide',lang:'en-NZ'},...oldList()];
       s.setVoice=name=>{s.stop();selected=name==='studio';return oldChoose(selected?'':name);};
-      const set=m.setLevel.bind(m);
-      m.setLevel=value=>{const r=set(value);balance();change(desired);return r;};
+      if(review){
+        let vol='low',previous='low';
+        m.level=()=>vol;
+        m.on=()=>vol!=='off';
+        m.setLevel=value=>{
+          if(!['off','medium','low'].includes(value))return vol;
+          if(vol!=='off')previous=vol;
+          vol=value;balance();change(desired);return vol;
+        };
+        m.toggle=()=>m.setLevel(m.on()?'off':previous);
+        document.addEventListener('click',event=>{
+          if(!event.target.closest('.sh-play'))return;
+          const audio=document.querySelector('.review-audio input');
+          if(audio&&!audio.checked){reviewSpeech=false;m.setLevel('off');}
+        },true);
+      }else{
+        const set=m.setLevel.bind(m);
+        m.setLevel=value=>{const r=set(value);balance();change(desired);return r;};
+      }
       m.playing=()=>!!playing;
       m.mood=()=>theme;
     }else{

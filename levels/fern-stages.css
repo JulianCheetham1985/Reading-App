@@ -42,3 +42,6 @@
 .review-route select{font:inherit;color:#fff8e7;background:#112e3b;border:1px solid #abcfcfa6;padding:9px 12px;min-width:58%;border-radius:8px}
 #boot.sh-boot:has(.review-route){overflow-y:auto;align-items:safe center}
 @media(max-height:680px){.sh-start:has(.review-route){padding:18px 26px!important}.sh-start:has(.review-route) .sh-ctl{margin:10px 0}.review-route{margin-bottom:10px}}
+.review-audio{display:flex;gap:10px;align-items:center;color:#ddf3f0;font-size:14px;line-height:1.5;margin:0 0 15px;cursor:pointer}
+.review-audio input{width:19px;height:19px;accent-color:#8ce8db;margin:0}
+@media(max-height:660px){.sh-start:has(.review-route) .sh-ctl{display:none}}
