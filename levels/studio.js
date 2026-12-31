@@ -3,24 +3,25 @@
 window.RQStudio = (() => {
   const page = document.currentScript.dataset.world;
   const first = page === 'level1';
+  const ridge = page === 'level2';
   const query = new URLSearchParams(location.search);
   const silent = query.get('silent') === '1';
   const bank = '../assets/audio/';
   const tracks = {
     island:'fern', cave:'puzzle', sky:'flight', kart:'chase',
-    ridge:'ridge', rally:'chase', quarry:'puzzle', drop:'arcade',
+    ridge:'redrock', rally:'ridge', quarry:'quarry', drop:'arcade',
     harbour:'harbour', canyon:'chase', orbit:'flight', code:'puzzle',
     city:'city', hero:'flight', dash:'chase', jungle:'fern', gecko:'puzzle', workshop:'ridge',
     arcade:'arcade', glow:'ridge', raid:'city', forts:'flight'
   };
   const welcome = {level1:0,level2:1,level3:2,level4:3,arcade:4};
   const player = query.get('player') || '';
-  const review=first&&window.parent===window&&!query.has('player')&&(query.has('review')||location.protocol==='file:');
+  const review=(first||ridge)&&window.parent===window&&!query.has('player')&&(query.has('review')||location.protocol==='file:');
   let reviewSpeech=true;
   const prefix = /^[A-Za-z0-9-]{1,40}$/.test(player) ? 'p:'+player+':' : '';
   const stored = key => { try { return localStorage.getItem(prefix+key) ?? localStorage.getItem(key); } catch { return null; } };
   const normalize = s => String(s).trim().toLowerCase().replace(/[.!?]+$/,'').replace(/\s+/g,' ');
-  const guide=first?'fv-guide':'guide';
+  const guide=first?'fv-guide':ridge?'rr-guide':'guide';
   const sample = 'kia ora! this is your reading voice';
   const files = new Map();
   let ctx, mix, musicBus, filter, playing, theme, desired, ducking=0, ready=false;
@@ -47,7 +48,7 @@ window.RQStudio = (() => {
     if(!ctx||silent)return;
     unlockDone=true;
     if(ctx.state!=='running')ctx.resume().catch(()=>{});
-    if(desired&&!playing)change(desired);
+    if(desired&&!playing&&!(ridge&&document.querySelector('.ll-bg2 [data-a=play]')))change(desired);
   }
   const muted=()=>silent || (review ? !reviewSpeech : first ? stored('ll.mute')==='1' : speech.isMuted());
   function volume(){
@@ -114,7 +115,7 @@ window.RQStudio = (() => {
     if(!open || document.hidden)return 'none';
     const key=normalize(text);
     if(!key)return 'empty';
-    const lookup=first&&/^final lap\. beat \d+ \d+ to win the gold chest$/.test(key)?'@lap':key==='kia ora. this is your reading voice' ? sample : key;
+    const lookup=ridge&&/^final lap\. beat .+ to win the gold chest$/.test(key)?'@lap':first&&/^final lap\. beat \d+ \d+ to win the gold chest$/.test(key)?'@lap':key==='kia ora. this is your reading voice' ? sample : key;
     if(isGuide&&(voiceNode||ducking))return;
     cancelVoice();
     const id=lastVoice;
@@ -151,7 +152,7 @@ window.RQStudio = (() => {
     if(now-lastHit<.063)return true;
     if(now-lastHit>1.3)strike=0;
     lastHit=now;
-    const notes=theme==='cave'?[72,75,77,79,80]:[69,74,76,78,81];
+    const notes=theme==='quarry'?[64,67,69,71,74]:theme==='drop'?[69,72,74,76,79]:theme==='cave'?[72,75,77,79,80]:[69,74,76,78,81];
     const note=notes[strike++%notes.length];
     const pitches=size>1?[notes[1],notes[2],notes[4]]:[note];
     pitches.forEach((m,index)=>{
@@ -167,7 +168,7 @@ window.RQStudio = (() => {
     });
     return true;
   }
-  function connect(m,s){
+  function connect(m,s,effects){
     if(!Context||!/^https?:$/.test(location.protocol)||ready)return;
     music=m;speech=s;
     if(silent){s.speak=async()=> 'muted';s.prime=()=>{};m.play=()=>{};return;}
@@ -180,7 +181,7 @@ window.RQStudio = (() => {
       musicBus=ctx.createGain();musicBus.connect(filter).connect(mix);
     }catch{return;}
     ready=true;
-    script=fetchOK(first?'fern-reader.json':'reader.json').then(r=>r.json()).catch(()=>null);
+    script=fetchOK(first?'fern-reader.json':ridge?'ridge-reader.json':'reader.json').then(r=>r.json()).catch(()=>null);
     const classic=s.speak.bind(s);
     originalStop=s.stop.bind(s);
     selected=review||!first||!stored('rd.voice')||stored('rd.voice')==='studio';
@@ -194,6 +195,47 @@ window.RQStudio = (() => {
       const release=()=>{if(current?.promise===promise)current=null;};
       promise.then(release,release);return promise;
     };
+    if(ridge){
+      // Keep the current find intact. At most one following word is relevant,
+      // even when several short drags finish in less than a second.
+      let pending,draining,epoch=0;
+      const direct=s.speak,stop=s.stop;
+      const reset=()=>{pending=draining=null;epoch++;};
+      s.stop=()=>{reset();stop();};
+      s.foundWord=w=>{
+        pending=typeof w==='string'?w:w.say||w.word;
+        if(!draining){
+          const token=epoch;
+          draining=(async()=>{
+            while(pending&&token===epoch){
+              const word=pending;pending=null;
+              await direct(word,{rate:.85});
+            }
+            if(token===epoch)draining=null;
+          })();
+        }
+        return draining;
+      };
+      s.speak=async(text,options)=>{
+        const token=epoch;
+        if(theme==='quarry'&&draining&&/puzzles? cleared/i.test(text)){
+          await draining;
+          if(epoch!==token)return 'muted';
+        }
+        reset();
+        return direct(text,options);
+      };
+      if(effects){
+        const play=effects.play.bind(effects);
+        effects.play=name=>{
+          if(muted())return;
+          if(['coin','good','clear','finish','start'].includes(name)){
+            if(pickup(name==='clear'||name==='finish'?2:1))return;
+          }
+          return play(name);
+        };
+      }
+    }
     if(first){
       const oldLabel=s.voiceLabel.bind(s),oldList=s.voices.bind(s),oldChoose=s.setVoice.bind(s);
       s.voiceLabel=()=>selected?'Adventure guide':oldLabel();
@@ -221,14 +263,23 @@ window.RQStudio = (() => {
       m.playing=()=>!!playing;
       m.mood=()=>theme;
     }else{
+      if(ridge&&review){
+        let vol=.53;
+        m.volume=()=>vol;
+        m.setVolume=value=>{vol=Math.max(0,Math.min(1,+value||0));};
+        s.isMuted=()=>!reviewSpeech;
+        s.setMuted=value=>{reviewSpeech=!value;if(value)s.stop();};
+      }
       const set=m.setVolume.bind(m);
       m.setVolume=value=>{set(value);balance();change(desired);};
       Object.defineProperty(m,'theme',{get:()=>theme});
     }
     m.play=value=>{
       if(first&&theme!==value&&theme)cancelVoice();
+      if(ridge&&theme!==value&&theme)s.stop();
       theme=value;
       change(tracks[value]||null);
+      if(ridge&&value==='drop'&&!muted())buffer('rr-parts');
       if(first&&value==='island'&&!welcomeDone){
         welcomeDone=true;
         const start=document.querySelector('.review-route select')?.value;
@@ -248,10 +299,26 @@ window.RQStudio = (() => {
     balance();
     if(!muted())buffer(guide);
     if(first&&volume())buffer('fern');
+    if(ridge&&!muted())buffer('rr-words');
+    if(ridge&&volume())buffer('redrock');
     if(first&&selected&&!muted())buffer('fv-words');
     for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,unlock,{capture:true,passive:true});
     document.addEventListener('click',event=>{
-      if(!first&&!welcomeDone&&event.target.closest('[data-a="play"]')){
+      if(ridge&&event.target.closest('[data-a="play"]')){
+        const choice=document.querySelector('.rr-sound input');
+        if(review&&choice){
+          reviewSpeech=choice.checked;
+          if(!reviewSpeech)m.setVolume(0);
+          else if(!m.volume())m.setVolume(.53);
+        }
+        if(!welcomeDone&&!window.Redrock?.route()){
+          welcomeDone=true;
+          const version=lastVoice;
+          Promise.all([ctx.resume(),script,buffer(guide)]).then(()=>setTimeout(()=>{
+            if(lastVoice===version&&theme==='ridge'&&document.querySelector('.wh2-root'))cue(1);
+          },490)).catch(()=>{});
+        }
+      }else if(!first&&!welcomeDone&&event.target.closest('[data-a="play"]')){
         welcomeDone=true;
         const version=lastVoice;
         setTimeout(()=>{
@@ -267,5 +334,5 @@ window.RQStudio = (() => {
   function cue(index){
     if(ready&&selected&&!muted())say('@'+index,null,null,true);
   }
-  return {connect,cue,pickup};
+  return {connect,cue,pickup,effectsMuted:()=>silent||(ridge&&ready&&muted())};
 })();

@@ -1,0 +1,627 @@
+{
+"splash": [
+"rr-words",
+0.1025,
+1.22629
+],
+"sprint": [
+"rr-words",
+1.43129,
+1.1005
+],
+"crunch": [
+"rr-words",
+2.63429,
+0.9735
+],
+"shrimp": [
+"rr-words",
+3.71029,
+1.02492
+],
+"blanket": [
+"rr-words",
+4.83771,
+1.06137
+],
+"chimney": [
+"rr-words",
+6.00158,
+1.011
+],
+"sandwich": [
+"rr-words",
+7.11508,
+1.084
+],
+"trophy": [
+"rr-words",
+8.30158,
+1.01292
+],
+"throttle": [
+"rr-words",
+9.417,
+0.98467
+],
+"gravel": [
+"rr-words",
+10.50417,
+0.98092
+],
+"bridge": [
+"rr-words",
+11.58758,
+1.08742
+],
+"sunshine": [
+"rr-words",
+12.7775,
+1.128
+],
+"kitchen": [
+"rr-words",
+14.008,
+0.95908
+],
+"whistle": [
+"rr-words",
+15.06958,
+0.949
+],
+"champion": [
+"rr-words",
+16.12108,
+1.02021
+],
+"stripe": [
+"rr-words",
+17.24379,
+0.98521
+],
+"thunder": [
+"rr-words",
+18.3315,
+0.94967
+],
+"shelter": [
+"rr-words",
+19.38367,
+0.99829
+],
+"chicken": [
+"rr-words",
+20.48446,
+1.0215
+],
+"splinter": [
+"rr-words",
+21.60846,
+1.0515
+],
+"scream": [
+"rr-words",
+22.76246,
+0.99879
+],
+"stream": [
+"rr-words",
+23.86375,
+1.07108
+],
+"phone": [
+"rr-words",
+25.03733,
+0.88771
+],
+"throne": [
+"rr-words",
+26.02754,
+0.96042
+],
+"frog": [
+"rr-words",
+27.09046,
+0.941
+],
+"crab": [
+"rr-words",
+28.13396,
+1.00038
+],
+"drum": [
+"rr-words",
+29.23683,
+0.93533
+],
+"flag": [
+"rr-words",
+30.27467,
+0.90438
+],
+"stamp": [
+"rr-words",
+31.28154,
+1.03271
+],
+"plank": [
+"rr-words",
+32.41675,
+0.821
+],
+"twist": [
+"rr-words",
+33.34025,
+0.93829
+],
+"chest": [
+"rr-words",
+34.38104,
+0.98379
+],
+"shell": [
+"rr-words",
+35.46733,
+0.89521
+],
+"brush": [
+"rr-words",
+36.46504,
+1.04571
+],
+"train": [
+"rr-words",
+37.61325,
+0.97371
+],
+"float": [
+"rr-words",
+38.68946,
+0.98021
+],
+"sheep": [
+"rr-words",
+39.77217,
+0.893
+],
+"storm": [
+"rr-words",
+40.76767,
+1.01571
+],
+"clock": [
+"rr-words",
+41.88587,
+0.90729
+],
+"thumb": [
+"rr-words",
+42.89567,
+0.856
+],
+"shark": [
+"rr-words",
+43.85417,
+0.91908
+],
+"plum": [
+"rr-words",
+44.87575,
+0.85858
+],
+"grape": [
+"rr-words",
+45.83683,
+0.83371
+],
+"slide": [
+"rr-words",
+46.77304,
+0.89921
+],
+"snake": [
+"rr-words",
+47.77475,
+0.9505
+],
+"cheek": [
+"rr-words",
+48.82775,
+0.83008
+],
+"bread": [
+"rr-words",
+49.76033,
+0.90071
+],
+"bride": [
+"rr-words",
+50.76354,
+0.93463
+],
+"track": [
+"rr-words",
+51.80067,
+0.82429
+],
+"spark": [
+"rr-words",
+52.72746,
+0.98271
+],
+"cliff": [
+"rr-words",
+53.81267,
+0.923
+],
+"shrub": [
+"rr-words",
+54.83817,
+0.9525
+],
+"flash": [
+"rr-words",
+55.89317,
+0.93958
+],
+"trail": [
+"rr-words",
+56.93525,
+0.85979
+],
+"cloud": [
+"rr-words",
+57.89754,
+0.90321
+],
+"beach": [
+"rr-words",
+58.90325,
+0.94321
+],
+"wheel": [
+"rr-words",
+59.94896,
+0.88187
+],
+"brake": [
+"rr-words",
+60.93333,
+0.89192
+],
+"start": [
+"rr-words",
+61.92775,
+0.94958
+],
+"smoke": [
+"rr-words",
+62.97983,
+0.94808
+],
+"thrill": [
+"rr-words",
+64.03042,
+0.85433
+],
+"cheer": [
+"rr-words",
+64.98725,
+0.78892
+],
+"coast": [
+"rr-words",
+65.87867,
+0.92087
+],
+"sweet": [
+"rr-words",
+66.90204,
+0.96242
+],
+"chain": [
+"rr-words",
+67.96696,
+0.91329
+],
+"bench": [
+"rr-words",
+68.98275,
+1.0405
+],
+"throat": [
+"rr-words",
+70.12575,
+0.87942
+],
+"ridge rally": [
+"rr-guide",
+0.1025,
+1.67379
+],
+"quarry word hunt": [
+"rr-guide",
+1.87879,
+1.63758
+],
+"letter drop": [
+"rr-guide",
+3.61888,
+1.33625
+],
+"ridge rally. race a dirt bike along the cliffs. ride through the right spelling": [
+"rr-guide",
+5.05762,
+5.46713
+],
+"quarry word hunt. find the words carved into the quarry wall": [
+"rr-guide",
+10.62725,
+4.13438
+],
+"letter drop. stack the falling letters to build the word you hear": [
+"rr-guide",
+14.86412,
+4.33233
+],
+"go": [
+"rr-guide",
+19.29896,
+0.85875
+],
+"@lap": [
+"rr-guide",
+20.26021,
+3.52296
+],
+"find five words in the rock. they go across or down": [
+"rr-guide",
+23.88567,
+3.61292
+],
+"now the words can slant too": [
+"rr-guide",
+27.60108,
+2.39917
+],
+"listen to each word, then find it": [
+"rr-guide",
+30.10275,
+2.71367
+],
+"puzzle cleared": [
+"rr-guide",
+32.91892,
+1.40979
+],
+"all three puzzles cleared": [
+"rr-guide",
+34.43121,
+1.917
+],
+"quarry cleared. well done": [
+"rr-guide",
+36.45071,
+2.16067
+],
+"@1": [
+"rr-guide",
+38.71388,
+3.65404
+],
+"fr": [
+"rr-parts",
+0.1025,
+1.54896
+],
+"o": [
+"rr-parts",
+1.75396,
+0.59892
+],
+"g": [
+"rr-parts",
+2.45538,
+0.78163
+],
+"cr": [
+"rr-parts",
+3.3395,
+1.30933
+],
+"a": [
+"rr-parts",
+4.75133,
+0.74162
+],
+"b": [
+"rr-parts",
+5.59546,
+0.64171
+],
+"dr": [
+"rr-parts",
+6.33967,
+1.23192
+],
+"u": [
+"rr-parts",
+7.67408,
+0.72083
+],
+"m": [
+"rr-parts",
+8.49742,
+0.5725
+],
+"fl": [
+"rr-parts",
+9.17242,
+1.15242
+],
+"st": [
+"rr-parts",
+10.42733,
+1.11008
+],
+"mp": [
+"rr-parts",
+11.63992,
+1.14021
+],
+"pl": [
+"rr-parts",
+12.88263,
+1.17917
+],
+"nk": [
+"rr-parts",
+14.16429,
+1.26588
+],
+"tw": [
+"rr-parts",
+15.53267,
+1.25233
+],
+"i": [
+"rr-parts",
+16.8875,
+0.66683
+],
+"ch": [
+"rr-parts",
+17.65683,
+1.41004
+],
+"e": [
+"rr-parts",
+19.16937,
+0.59454
+],
+"sh": [
+"rr-parts",
+19.86642,
+1.24479
+],
+"ll": [
+"rr-parts",
+21.21371,
+1.295
+],
+"br": [
+"rr-parts",
+22.61121,
+1.16512
+],
+"tr": [
+"rr-parts",
+23.87883,
+1.18029
+],
+"ai": [
+"rr-parts",
+25.16163,
+1.21175
+],
+"n": [
+"rr-parts",
+26.47587,
+0.73358
+],
+"oa": [
+"rr-parts",
+27.31196,
+1.26467
+],
+"t": [
+"rr-parts",
+28.67912,
+0.80125
+],
+"ee": [
+"rr-parts",
+29.58288,
+1.28838
+],
+"p": [
+"rr-parts",
+30.97375,
+0.79458
+],
+"or": [
+"rr-parts",
+31.87083,
+1.23942
+],
+"cl": [
+"rr-parts",
+33.21275,
+1.37058
+],
+"ck": [
+"rr-parts",
+34.68583,
+1.30537
+],
+"th": [
+"rr-parts",
+36.09371,
+1.306
+],
+"mb": [
+"rr-parts",
+37.50221,
+1.25892
+],
+"ar": [
+"rr-parts",
+38.86362,
+1.24583
+],
+"k": [
+"rr-parts",
+40.21196,
+0.52138
+],
+"gr": [
+"rr-parts",
+40.83583,
+1.44929
+],
+"pe": [
+"rr-parts",
+42.38762,
+1.21996
+],
+"sl": [
+"rr-parts",
+43.71008,
+1.18362
+],
+"de": [
+"rr-parts",
+44.99621,
+1.18996
+],
+"sn": [
+"rr-parts",
+46.28867,
+1.14842
+],
+"ke": [
+"rr-parts",
+47.53958,
+1.11592
+],
+"ea": [
+"rr-parts",
+48.758,
+1.33617
+],
+"d": [
+"rr-parts",
+50.19667,
+0.67025
+]
+}

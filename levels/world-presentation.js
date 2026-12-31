@@ -108,6 +108,7 @@ diffuseColor.rgb*=mix(vec3(.87,.92,1.0),vec3(1.05,1.0,.94),smoothstep(.1,.85,rqS
       stars.onBeforeRender=(r,s,camera)=>stars.matrixWorld.copyPosition(camera.matrixWorld);
       scene.add(stars);
     }
+    if(scene.userData.rqGround)window.RQLandscape?.map(T,scene,renderer,page);
     if(page==='arcade'&&renderer.domElement.closest('.si-root'))skyFortMaterials(T,scene);
     document.documentElement.dataset.rqWorldPresentation=page;
   }
