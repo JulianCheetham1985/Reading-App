@@ -245,6 +245,21 @@ footer a:hover{color:var(--ink)}
   .hero h1 .hl path{stroke-dashoffset:0}
   html{scroll-behavior:auto}
 }
+.mock{background:linear-gradient(145deg,#183448,#081d30);color:#fff9ed}
+.mock h4{font:600 clamp(21px,2.3vw,28px)/1.15 var(--body);letter-spacing:-.03em}
+.mock .mtabs{background:#071a2b;padding:5px;gap:3px;border-radius:14px}
+.mock .mtabs button{border:0;color:#d1e1e8;min-height:41px;line-height:1.25}
+.mock .mtabs button[aria-selected=true]{background:#8de8d8;color:#0b2432}
+.mock .brow .medal{width:29px;height:29px;border-radius:50%;background:#efaa82;color:#16293b;font:600 14px/1 var(--body);display:grid;place-items:center;box-shadow:inset 0 0 0 2px #fff5}
+.mock .brow:first-child .medal{background:#ffca5e}
+.mock .brow:nth-child(2) .medal{background:#c5d8eb}
+.mock .brow .pts{font:600 22px/1 var(--body);color:#ffd187}
+.mock .brow .bar{height:6px}
+.mock .brow .bar i{background:#88ecdb}
+.mock [data-player="Tama"] .bar i{background:#fbbf24}
+.mock [data-player="Mum"] .bar i{background:#93c5fd}
+@media(max-width:410px){.mock .mtabs button{font-size:12px;padding:8px 2px}.mock .brow{grid-template-columns:30px 1fr auto}}
+@media(prefers-reduced-motion:reduce){.mock .bar i{transition:none}}
 </style>
 </head>
 <body class="js-off">
@@ -462,7 +477,7 @@ footer a:hover{color:var(--ink)}
 
     <div class="mock rv" aria-label="Example of the scoreboard and parent screen">
       <span class="label">Example</span>
-      <h4>🏆 Scoreboard</h4>
+      <h4>Family scoreboard</h4>
       <div class="mtabs" role="tablist" aria-label="Scoreboard period">
         <button role="tab" aria-selected="true" data-p="week">This week</button>
         <button role="tab" aria-selected="false" data-p="month">This month</button>
@@ -560,14 +575,14 @@ footer a:hover{color:var(--ink)}
   var on = { Aria: true, Tama: true, Mum: false };
   var period = "week";
   var board = document.getElementById("board");
-  var medals = ["🥇", "🥈", "🥉"];
+  var medals = ["1", "2", "3"];
   function draw() {
     var d = DATA[period];
     var rows = Object.keys(d).filter(function (n) { return on[n]; }).sort(function (a, b) { return d[b] - d[a]; });
     var max = rows.length ? d[rows[0]] : 1;
     board.innerHTML = rows.length ? rows.map(function (n, i) {
-      return '<div class="brow"><span class="medal">' + (medals[i] || i + 1) + '</span><div>' + n +
-        '<div class="bar"><i data-w="' + Math.round((d[n] / max) * 100) + '"></i></div></div><span class="pts">' + d[n] + "</span></div>";
+      return '<div class="brow" data-player="' + n + '"><span class="medal">' + (medals[i] || i + 1) + '</span><div>' + n +
+        '<div class="bar"><i data-w="' + Math.round((d[n] / max) * 100) + '"></i></div></div><span class="pts">' + d[n].toLocaleString("en-NZ") + "</span></div>";
     }).join("") : '<p style="padding:14px 0;color:oklch(75% 0.02 230)">No one is on the scoreboard. Turn a player on below.</p>';
     requestAnimationFrame(function () { requestAnimationFrame(function () {
       [].forEach.call(board.querySelectorAll(".bar i"), function (b) { b.style.width = b.dataset.w + "%"; });

@@ -156,6 +156,7 @@ button,td{overflow-wrap:break-word}
 </style>
 <link rel="stylesheet" href="visuals.css?v=6">
 <script src="game-preferences.js?v=6"></script>
+<link rel="stylesheet" href="family.css?v=bay1">
 </head>
 <body>
 <header class="bar"><a class="brand" href="./" aria-label="Reading Quest home"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#1f3a2c"/><circle cx="40" cy="26" r="10" fill="#fbbf24"/><path d="M6 50 22 30l9 10 8-8 19 18z" fill="#f97316"/><path d="M6 50 18 40l8 6 10-6 22 10v8H6z" fill="#2dd4bf"/></svg><span>Reading Quest</span></a></header>
@@ -284,23 +285,30 @@ button,td{overflow-wrap:break-word}
     mode = mode || "login";
     const signup = mode === "signup";
     render(`
-<a class="homelink" href="./">← Back to the home page</a>
-<h1>${signup ? "Create your family account" : "Welcome back"}</h1>
-<p class="mut">Reading games for kids, with a family scoreboard.</p>
-<div class="card">
-  <div class="tabs"><button data-m="login" class="${signup ? "" : "on"}">Log in</button><button data-m="signup" class="${signup ? "on" : ""}">Parent sign up</button></div>
+<section class="login-panel">
+  <span class="eyebrow">Family account</span>
+  <h1>${signup ? "Join Reading Quest" : "Welcome back"}</h1>
+  <p class="mut">${signup ? "Sign up as a parent or guardian. Add children by first name or nickname after you join." : "Log in to choose a player and keep reading."}</p>
+  <div class="tabs" aria-label="Account options"><button data-m="login" aria-pressed="${!signup}" class="${signup ? "" : "on"}">Log in</button><button data-m="signup" aria-pressed="${signup}" class="${signup ? "on" : ""}">Parent sign up</button></div>
   <form id="authForm">
-    <label for="em">Parent email</label><input id="em" type="email" autocomplete="email" required>
-    <label for="pw">Password</label><input id="pw" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8" required>
-    ${signup ? `<p class="mut" style="margin-top:10px">At least 8 characters. Sign up as the parent or guardian. Children don't need their own email; you add them by first name after you sign up.</p>` : ""}
-    <p class="err" id="authErr">${esc(msg || "")}</p>
-    <div class="row spread"><button type="submit">${signup ? "Create family account" : "Log in"}</button>${signup ? "" : `<button type="button" class="ghost small" id="forgot">Forgot password?</button>`}</div>
+    <label for="em">Parent email</label>
+    <input id="em" type="email" autocomplete="email" required>
+    <div class="pw-label"><label for="pw">Password</label>${signup ? "" : `<button type="button" id="forgot">Forgot password?</button>`}</div>
+    <div class="pw-box"><input id="pw" type="password" autocomplete="${signup ? "new-password" : "current-password"}" minlength="8" required><button id="reveal" type="button" aria-controls="pw" aria-label="Show password">Show</button></div>
+    ${signup ? '<small>Use at least 8 characters.</small>' : ''}
+    <p class="err" id="authErr" role="status">${esc(msg || "")}</p>
+    <button type="submit">${signup ? "Create family account" : "Log in"}<span aria-hidden="true">→</span></button>
   </form>
-</div>
-<div class="card mut">
-  <b>Privacy</b>
-  <p>We store your email and password login, each player's first name or nickname, and which words they read, with the date. No child emails, photos, addresses or ages. Only your family can see your players and scores. You can remove a player and their scores at any time from the parent screen.</p>
-</div>`);
+  <details class="privacy"><summary>Family privacy</summary>
+    <p>We store your login, players’ first names or nicknames, and the words they read with the date. Children don’t need email addresses. We don’t ask for photos, addresses or ages. Only your family can see your players and scores. You can remove a player and their scores from the parent screen.</p>
+  </details>
+</section>`);
+    $("#reveal").onclick = () => {
+      const field = $("#pw"), show = field.type === "password";
+      field.type = show ? "text" : "password";
+      $("#reveal").textContent = show ? "Hide" : "Show";
+      $("#reveal").setAttribute("aria-label", show ? "Hide password" : "Show password");
+    };
     app.querySelectorAll("[data-m]").forEach((b) => b.addEventListener("click", () => showAuth(b.dataset.m)));
     const err = $("#authErr");
     const fg = $("#forgot");
@@ -360,7 +368,7 @@ button,td{overflow-wrap:break-word}
     try { await loadPlayers(); } catch (e) { render(`<p class="err">${esc(friendly(e))}</p><button id="retry">Try again</button>`); $("#retry").onclick = home; return; }
     if (!players.length) return showParent(true);
     render(`
-<div class="row spread"><div><h1>Who's playing?</h1><p class="mut">Tap your name to start.</p></div><button class="ghost small" id="out">Log out</button></div>
+<div class="family-head row spread"><div><span class="eyebrow">Family home</span><h1>Who's playing?</h1><p class="mut">Choose your name to start.</p></div><button class="ghost small" id="out">Log out</button></div>
 <div class="hm">
   <div>
     <div class="plist2" id="pg">
@@ -369,12 +377,12 @@ button,td{overflow-wrap:break-word}
     <div class="actions"><button class="ghost small" id="board">Full scoreboard</button><button class="ghost small" id="par">Parent screen</button></div>
   </div>
   <div class="sb">
-    <h2>Scoreboard</h2>
-    <div class="tabs">${PERIODS.map(([k, t]) => `<button data-ht="${k}" class="${k === state.boardPeriod ? "on" : ""}">${t}</button>`).join("")}</div>
-    <div id="hb"><p class="mut">Loading…</p></div>
+    <h2>Family scoreboard</h2>
+    <div class="tabs">${PERIODS.map(([k, t]) => `<button data-ht="${k}" aria-pressed="${k === state.boardPeriod}" class="${k === state.boardPeriod ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div id="hb" aria-live="polite"><p class="mut">Loading…</p></div>
   </div>
 </div>`);
-    app.querySelectorAll("[data-ht]").forEach((b) => b.addEventListener("click", () => { state.boardPeriod = b.dataset.ht; app.querySelectorAll("[data-ht]").forEach((x) => x.classList.toggle("on", x === b)); homeBoard(); }));
+    app.querySelectorAll("[data-ht]").forEach((b) => b.addEventListener("click", () => { state.boardPeriod = b.dataset.ht; app.querySelectorAll("[data-ht]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", String(x === b)); }); homeBoard(); }));
     homeBoard();
     app.querySelectorAll("[data-p]").forEach((b) => b.addEventListener("click", () => showLevels(players.find((p) => p.id === b.dataset.p))));
     $("#board").onclick = () => showBoard();
@@ -397,24 +405,51 @@ button,td{overflow-wrap:break-word}
     level4: { what: "Adding endings and tricky joining words", pips: 4, tag: "Counts on the scoreboard" },
     arcade: { what: "Glow Maze, Quiz Raid and Sky Forts", pips: 0, tag: "Bonus games · counts on the scoreboard" },
   };
-  async function homeBoard() {
-    const box = $("#hb");
-    if (!box) return;
+  let boardRequest = 0;
+  async function fillBoard(box, period) {
+    const request = ++boardRequest;
+    box.setAttribute('aria-busy', 'true');
+    const active = () => request === boardRequest && box.isConnected;
     try {
-      const since = periodStart(state.boardPeriod);
+      if (box.id === "bd") {
+        await flush();
+        if (!players.length) await loadPlayers();
+      }
+      const since = periodStart(period);
       const { data, error } = await sb.rpc("family_points", { since: since ? since.toISOString() : null });
+      if (!active()) return;
       if (error) throw error;
-      if (!$("#hb")) return;
-      const pts = new Map((data || []).map((r) => [r.player_id, r]));
-      const rows = players.filter((p) => p.on_scoreboard).map((p) => ({ p, points: Number((pts.get(p.id) || {}).points || 0), tried: Number((pts.get(p.id) || {}).tried || 0) }));
+      const pts = new Map((data || []).map(r => [r.player_id, r]));
+      const rows = players.filter(p => p.on_scoreboard).map(p => {
+        const score = pts.get(p.id) || {};
+        return { p, points:Number(score.points || 0), tried:Number(score.tried || 0) };
+      });
       rows.sort((a, b) => b.points - a.points || a.p.name.localeCompare(b.p.name));
-      const max = Math.max(1, ...rows.map((r) => r.points));
+      const max = Math.max(1, ...rows.map(r => r.points));
       let rank = 0, last = null;
-      box.innerHTML = rows.length
-        ? `<table><tr><th></th><th>Player</th><th class="num">Points</th><th class="num">Words tried</th><th class="num">Right</th></tr>${rows.map((r, i) => { if (r.points !== last) { rank = i + 1; last = r.points; } return `<tr><td class="rank">${r.points ? (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank) : ""}</td><td>${esc(r.p.name)}<div class="pbar"><i style="width:${Math.round((r.points / max) * 100)}%"></i></div></td><td class="num"><b>${r.points}</b></td><td class="num">${r.tried}</td><td class="num">${r.tried ? Math.round((r.points / r.tried) * 100) + "%" : "–"}</td></tr>`; }).join("")}</table><p class="mut" style="margin-top:10px">One point for each word read correctly.${state.boardPeriod === "week" ? " The week starts on Monday." : ""}</p>`
-        : `<p class="mut">No one is on the scoreboard yet. A parent can turn players on in the parent screen.</p>`;
-    } catch (e) { if ($("#hb")) $("#hb").innerHTML = `<p class="err">${esc(friendly(e))}</p>`; }
+      const table = rows.map(({p, points, tried}, i) => {
+        if (points !== last) { rank = i + 1; last = points; }
+        const position = points ? rank : 0;
+        return `<tr data-rank="${position}" style="--badge:${colorFor(p)}">
+          <td><span class="place">${position || "–"}</span></td>
+          <th scope="row"><span class="score-name">${esc(p.name)}</span><span class="meter" aria-hidden="true"><i style="width:${100*points/max}%"></i></span></th>
+          <td class="score-points">${points.toLocaleString("en-NZ")}</td>
+          <td>${tried.toLocaleString("en-NZ")}</td>
+          <td>${tried ? Math.round(100*points/tried) + "%" : "–"}</td>
+        </tr>`;
+      }).join("");
+      box.innerHTML = rows.length ? `<table class="league" aria-label="Family scores">
+        <thead><tr><th scope="col" aria-label="Rank">#</th><th scope="col">Player</th><th scope="col">Points</th><th scope="col" aria-label="Words tried">Tried</th><th scope="col" aria-label="Percentage correct">Right</th></tr></thead>
+        <tbody>${table}</tbody></table>
+        <p class="score-note">One point for each word read correctly.${period === "week" ? " The week starts on Monday." : ""}</p>`
+        : '<div class="board-empty"><strong>No players on the board yet</strong><p>A parent can add players to the scoreboard on the parent screen.</p></div>';
+    } catch (e) {
+      if (active()) box.innerHTML = `<p class="err">${esc(friendly(e))}</p>`;
+    } finally {
+      if (active()) box.setAttribute('aria-busy', 'false');
+    }
   }
+  function homeBoard() { const box = $("#hb"); if (box) return fillBoard(box, state.boardPeriod); }
 
   /* ---------- levels open one by one ---------- */
   // Level 1 and the Arcade are always open. With "levels unlock in order" on, each next level opens once the
@@ -547,26 +582,21 @@ button,td{overflow-wrap:break-word}
   async function showBoard() {
     const period = state.boardPeriod;
     render(`
-<div class="row spread"><h1>🏆 Scoreboard</h1><button class="ghost small" id="bk">Back</button></div>
-<div class="tabs">${PERIODS.map(([k, t]) => `<button data-t="${k}" class="${k === period ? "on" : ""}">${t}</button>`).join("")}</div>
-<div class="card" id="bd"><p class="mut">Loading…</p></div>
-<p class="mut">One point for each word read correctly. ${period === "week" ? "The week starts on Monday." : ""}</p>`);
+<section class="score-panel">
+  <div class="row spread"><div><span class="eyebrow">Reading Quest</span><h1>Family scoreboard</h1></div><button class="ghost small" id="bk">Back</button></div>
+  <div class="tabs">${PERIODS.map(([k,t]) => `<button data-t="${k}" class="${k === period ? "on" : ""}" aria-pressed="${k === period}">${t}</button>`).join("")}</div>
+  <div id="bd" aria-live="polite"><p class="mut">Loading…</p></div>
+</section>`);
     $("#bk").onclick = () => (current ? showLevels(current) : home());
-    app.querySelectorAll("[data-t]").forEach((b) => b.addEventListener("click", () => ((state.boardPeriod = b.dataset.t), showBoard())));
-    await flush();
-    try {
-      if (!players.length) await loadPlayers();
-      const since = periodStart(period);
-      const { data, error } = await sb.rpc("family_points", { since: since ? since.toISOString() : null });
-      if (error) throw error;
-      const pts = new Map((data || []).map((r) => [r.player_id, r]));
-      const rows = players.filter((p) => p.on_scoreboard).map((p) => ({ p, points: Number((pts.get(p.id) || {}).points || 0), tried: Number((pts.get(p.id) || {}).tried || 0) }));
-      rows.sort((a, b) => b.points - a.points || a.p.name.localeCompare(b.p.name));
-      let rank = 0, last = null;
-      $("#bd").innerHTML = rows.length
-        ? `<table><tr><th></th><th>Player</th><th class="num">Points</th></tr>${rows.map((r, i) => { if (r.points !== last) { rank = i + 1; last = r.points; } return `<tr><td class="rank">${r.points ? (rank === 1 ? "🥇" : rank === 2 ? "🥈" : rank === 3 ? "🥉" : rank) : ""}</td><td>${esc(r.p.name)}</td><td class="num"><b>${r.points}</b></td></tr>`; }).join("")}</table>`
-        : `<p class="mut">No one is on the scoreboard. A parent can turn players on in the parent screen.</p>`;
-    } catch (e) { $("#bd").innerHTML = `<p class="err">${esc(friendly(e))}</p>`; }
+    app.querySelectorAll("[data-t]").forEach(b => b.addEventListener("click", () => {
+      state.boardPeriod = b.dataset.t;
+      app.querySelectorAll("[data-t]").forEach(x => {
+        x.classList.toggle("on", x === b);
+        x.setAttribute("aria-pressed", String(x === b));
+      });
+      fillBoard($("#bd"), state.boardPeriod);
+    }));
+    await fillBoard($("#bd"), period);
   }
 
   /* ---------- parent screen ---------- */
