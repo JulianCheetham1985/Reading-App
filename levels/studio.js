@@ -38,7 +38,7 @@ window.RQStudio = (() => {
       files.set(name,job);
       // Only retain a few decoded stems, especially on tablets.
       for(const key of files.keys()){
-        if(files.size<=4)break;
+        if(files.size<=5)break;
         if(key!==name&&key!==desired&&key!==guide)files.delete(key);
       }
     }
@@ -115,18 +115,20 @@ window.RQStudio = (() => {
     if(!open || document.hidden)return 'none';
     const key=normalize(text);
     if(!key)return 'empty';
-    const lookup=page==='level3'&&/^final (leg|lap)/.test(key)?'@leg':ridge&&/^final lap\. beat .+ to win the gold chest$/.test(key)?'@lap':first&&/^final lap\. beat \d+ \d+ to win the gold chest$/.test(key)?'@lap':key==='kia ora. this is your reading voice' ? sample : key;
+    const spelling=theme==='workshop'&&options?.spelling;
+    const lookup=spelling?'#'+key:page==='level3'&&/^final (leg|lap)/.test(key)?'@leg':ridge&&/^final lap\. beat .+ to win the gold chest$/.test(key)?'@lap':first&&/^final lap\. beat \d+ \d+ to win the gold chest$/.test(key)?'@lap':key==='kia ora. this is your reading voice' ? sample : key;
     if(isGuide&&(voiceNode||ducking))return;
     cancelVoice();
     const id=lastVoice;
     const use=selected && !key.includes('___');
-    const row=use&&(await timeout(script,350))?.[lookup];
-    const data=row&&await timeout(buffer(row[0]),isGuide?1900:700);
+    const row=use&&(await timeout(script,900))?.[lookup];
+    const lessonAudio=row&&/^(lesson|syllables)|-letters$/.test(row[0]);
+    const data=row&&await timeout(buffer(row[0]),isGuide?1900:lessonAudio?1600:700);
     if(id!==lastVoice||muted()||document.hidden||!open)return 'muted';
     if(!data||ctx.state!=='running'){
       if(isGuide)return;
       dip(true);
-      try{return await original(text,options);}finally{dip(false);}
+      try{return await original(spelling?key.toUpperCase().split('').join(', '):text,options);}finally{dip(false);}
     }
     if(!isGuide)originalStop();
     const source=ctx.createBufferSource(),gain=ctx.createGain();
@@ -181,7 +183,8 @@ window.RQStudio = (() => {
       musicBus=ctx.createGain();musicBus.connect(filter).connect(mix);
     }catch{return;}
     ready=true;
-    script=fetchOK(first?'fern-reader.json':ridge?'ridge-reader.json':'reader.json').then(r=>r.json()).catch(()=>null);
+    const manifest=first?'fern-reader':ridge?'ridge-reader':'reader';
+    script=fetchOK(manifest+'.json?v=voice1').then(r=>r.json()).catch(()=>null);
     const classic=s.speak.bind(s);
     originalStop=s.stop.bind(s);
     selected=review||!first||!stored('rd.voice')||stored('rd.voice')==='studio';
@@ -194,6 +197,27 @@ window.RQStudio = (() => {
       current={key:normalize(text),id:lastVoice,promise};
       const release=()=>{if(current?.promise===promise)current=null;};
       promise.then(release,release);return promise;
+    };
+    // The flights issue the final piece and the reveal in the same frame.
+    // Wait only for that piece. Navigation, stop or a new prompt supersedes it.
+    const speakWord=s.speakWord?.bind(s);
+    let piece;
+    s.speakChunk=chunk=>{
+      const text=typeof chunk==='string'?chunk:chunk?.say||chunk?.t;
+      const promise=s.speak(text,{rate:.8,spelling:theme==='workshop'});
+      const active=piece={chunk,id:lastVoice,promise};
+      const clear=()=>{if(piece===active)piece=null;};
+      promise.then(clear,clear);
+      return promise;
+    };
+    if(speakWord)s.speakWord=word=>{
+      const tail=word?.chunks?.[word.chunks.length-1];
+      const prev=piece;
+      if(!tail||tail!==prev?.chunk||prev.id!==lastVoice||theme==='workshop'||theme==='drop')return speakWord(word);
+      return prev.promise.then(()=>{
+        if(prev.id!==lastVoice||!open||muted())return 'muted';
+        return speakWord(word);
+      });
     };
     if(!first){
       // Keep the current find intact. At most one following word is relevant,
@@ -279,7 +303,12 @@ window.RQStudio = (() => {
       if(!first&&theme!==value&&theme)s.stop();
       theme=value;
       change(tracks[value]||null);
-      if(ridge&&value==='drop'&&!muted())buffer('rr-parts');
+      if(selected&&!muted()){
+        if(value==='drop')buffer('ridge-letters');
+        if(value==='workshop')buffer('workshop-letters');
+        if(value==='orbit'||value==='hero')buffer('syllables2');
+        if(first&&(value==='island'||value==='cave'||value==='sky'))buffer('syllables1');
+      }
       if(first&&value==='island'&&!welcomeDone){
         welcomeDone=true;
         const start=document.querySelector('.review-route select')?.value;
@@ -299,9 +328,9 @@ window.RQStudio = (() => {
     balance();
     if(!muted())buffer(guide);
     if(first&&volume())buffer('fern');
-    if(ridge&&!muted())buffer('rr-words');
+    const lesson={level1:'lesson1',level2:'lesson2',level3:'lesson3',level4:'lesson4'};
+    if(selected&&!muted()&&lesson[page])buffer(lesson[page]);
     if(ridge&&volume())buffer('redrock');
-    if(first&&selected&&!muted())buffer('fv-words');
     for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,unlock,{capture:true,passive:true});
     document.addEventListener('click',event=>{
       if(!first&&event.target.closest('[data-a="play"]')){
