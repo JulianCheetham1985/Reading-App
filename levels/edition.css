@@ -101,3 +101,17 @@ html .jb-root:has(.jb-chips.show) .jb-tip{visibility:hidden}
 html .ll-bg3 .ll-p{text-wrap:balance}
 
 html .rr-root .rr-tip{bottom:max(18px,env(safe-area-inset-bottom))!important;text-align:center}
+
+/* The moving boards keep native hit geometry and contrast. */
+html[data-rq-world=level4] .ll-screen:has([data-a=play]),
+html .wh-root{background:linear-gradient(#06162812,#0b143354),url(../assets/neon.webp) center/cover!important}
+html .wm-root{background:linear-gradient(#040c29a6,#03102680),url(../assets/neon.webp) center/cover!important}
+html .qb-root{background:linear-gradient(#03162f22,#03202440),url(../assets/temple.webp) center/cover!important}
+html .ws-root .ws-keys{line-height:1.45;text-align:center;text-wrap:balance}
+html .wm-root :is(.wm-exit,.wm-chip,.wm-btn,.wm-stats),html .ws-root :is(.ws-exit,.ws-btn){color:#fff8e6!important;border-radius:12px!important;border:1px solid var(--edge)!important;background:#0d2235f2!important}
+html .wm-root :is(.wm-chip) span{font-weight:650}
+html .ll-screen .ll-game>span{text-wrap:pretty}
+html .ll-screen .ll-games .ll-game[data-g="l4-crew"]>b{font-size:clamp(16px,1.48vw,23px)!important}
+@media(max-width:700px){html .ll-screen .ll-games .ll-game[data-g="l4-crew"]>b{font-size:24px!important}}
+html .llt-splash[data-station=l4-crew]{--splash-art:url(../assets/workshop.webp);background-size:cover!important;background-position:center!important}
+html .llt-splash[data-station=l4-board]{--splash-art:url(../assets/temple.webp);background-size:cover!important;background-position:center!important}
