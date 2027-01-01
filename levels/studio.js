@@ -16,7 +16,7 @@ window.RQStudio = (() => {
   };
   const welcome = {level1:0,level2:1,level3:2,level4:3,arcade:4};
   const player = query.get('player') || '';
-  const review=(first||ridge)&&window.parent===window&&!query.has('player')&&(query.has('review')||location.protocol==='file:');
+  const review=window.parent===window&&!query.has('player')&&(query.has('review')||location.protocol==='file:');
   let reviewSpeech=true;
   const prefix = /^[A-Za-z0-9-]{1,40}$/.test(player) ? 'p:'+player+':' : '';
   const stored = key => { try { return localStorage.getItem(prefix+key) ?? localStorage.getItem(key); } catch { return null; } };
@@ -48,7 +48,7 @@ window.RQStudio = (() => {
     if(!ctx||silent)return;
     unlockDone=true;
     if(ctx.state!=='running')ctx.resume().catch(()=>{});
-    if(desired&&!playing&&!(ridge&&document.querySelector('.ll-bg2 [data-a=play]')))change(desired);
+    if(desired&&!playing&&!(!first&&document.querySelector('[data-a=play]')))change(desired);
   }
   const muted=()=>silent || (review ? !reviewSpeech : first ? stored('ll.mute')==='1' : speech.isMuted());
   function volume(){
@@ -115,7 +115,7 @@ window.RQStudio = (() => {
     if(!open || document.hidden)return 'none';
     const key=normalize(text);
     if(!key)return 'empty';
-    const lookup=ridge&&/^final lap\. beat .+ to win the gold chest$/.test(key)?'@lap':first&&/^final lap\. beat \d+ \d+ to win the gold chest$/.test(key)?'@lap':key==='kia ora. this is your reading voice' ? sample : key;
+    const lookup=page==='level3'&&/^final (leg|lap)/.test(key)?'@leg':ridge&&/^final lap\. beat .+ to win the gold chest$/.test(key)?'@lap':first&&/^final lap\. beat \d+ \d+ to win the gold chest$/.test(key)?'@lap':key==='kia ora. this is your reading voice' ? sample : key;
     if(isGuide&&(voiceNode||ducking))return;
     cancelVoice();
     const id=lastVoice;
@@ -195,7 +195,7 @@ window.RQStudio = (() => {
       const release=()=>{if(current?.promise===promise)current=null;};
       promise.then(release,release);return promise;
     };
-    if(ridge){
+    if(!first){
       // Keep the current find intact. At most one following word is relevant,
       // even when several short drags finish in less than a second.
       let pending,draining,epoch=0;
@@ -218,7 +218,7 @@ window.RQStudio = (() => {
       };
       s.speak=async(text,options)=>{
         const token=epoch;
-        if(theme==='quarry'&&draining&&/puzzles? cleared/i.test(text)){
+        if((theme==='quarry'||theme==='gecko')&&draining&&/puzzles? cleared/i.test(text)){
           await draining;
           if(epoch!==token)return 'muted';
         }
@@ -263,7 +263,7 @@ window.RQStudio = (() => {
       m.playing=()=>!!playing;
       m.mood=()=>theme;
     }else{
-      if(ridge&&review){
+      if(review){
         let vol=.53;
         m.volume=()=>vol;
         m.setVolume=value=>{vol=Math.max(0,Math.min(1,+value||0));};
@@ -276,7 +276,7 @@ window.RQStudio = (() => {
     }
     m.play=value=>{
       if(first&&theme!==value&&theme)cancelVoice();
-      if(ridge&&theme!==value&&theme)s.stop();
+      if(!first&&theme!==value&&theme)s.stop();
       theme=value;
       change(tracks[value]||null);
       if(ridge&&value==='drop'&&!muted())buffer('rr-parts');
@@ -304,26 +304,20 @@ window.RQStudio = (() => {
     if(first&&selected&&!muted())buffer('fv-words');
     for(const ev of ['pointerdown','touchend','keydown','click'])document.addEventListener(ev,unlock,{capture:true,passive:true});
     document.addEventListener('click',event=>{
-      if(ridge&&event.target.closest('[data-a="play"]')){
+      if(!first&&event.target.closest('[data-a="play"]')){
         const choice=document.querySelector('.rr-sound input');
         if(review&&choice){
           reviewSpeech=choice.checked;
           if(!reviewSpeech)m.setVolume(0);
           else if(!m.volume())m.setVolume(.53);
         }
-        if(!welcomeDone&&!window.Redrock?.route()){
+        if(!welcomeDone&&!window.Redrock?.route()&&!window.Expedition?.route()){
           welcomeDone=true;
           const version=lastVoice;
           Promise.all([ctx.resume(),script,buffer(guide)]).then(()=>setTimeout(()=>{
-            if(lastVoice===version&&theme==='ridge'&&document.querySelector('.wh2-root'))cue(1);
+            if(lastVoice===version&&document.querySelector('.wh2-root,.ll-games'))cue(welcome[page]);
           },490)).catch(()=>{});
         }
-      }else if(!first&&!welcomeDone&&event.target.closest('[data-a="play"]')){
-        welcomeDone=true;
-        const version=lastVoice;
-        setTimeout(()=>{
-          if(version===lastVoice&&selected&&!muted()&&!document.querySelector('.sr-root,.kr-root,.cv-root,.rc-card'))say('@'+welcome[page],null,null,true);
-        },420);
       }else if(event.target.closest('.ll-game,.sh-iconbtn,.sh-act,[data-a="back"],.ll-ghost'))cancelVoice();
     },true);
     const hide=()=>{open=false;s.stop();ctx.suspend().catch(()=>{});};
@@ -334,5 +328,5 @@ window.RQStudio = (() => {
   function cue(index){
     if(ready&&selected&&!muted())say('@'+index,null,null,true);
   }
-  return {connect,cue,pickup,effectsMuted:()=>silent||(ridge&&ready&&muted())};
+  return {connect,cue,pickup,effectsMuted:()=>silent||(!first&&ready&&muted())};
 })();

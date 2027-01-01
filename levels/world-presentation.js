@@ -70,6 +70,20 @@ window.RQ_WORLD_PRESENTATION = (() => {
       for(const material of list){
         if(materials.has(material))continue;materials.add(material);
         const u=material.uniforms;
+        if(u?.uShal&&u?.uHW){
+          // Refract the glacial water and break up the canyon reflection with the flow.
+          material.fragmentShader=material.fragmentShader.replace('float bump = 0.55 + vRapid * 1.6;', 'float bump = .33 + vRapid*.92;')
+            .replace('vec3 col = mix(base, uSky, 0.08 + fres * 0.6);',`
+              float shoal=smoothstep(.15,1.,sh+.24*n1);
+              base=mix(vec3(.006,.135,.207),vec3(.024,.41,.365),shoal);
+              float bend=sin(vS*.024)*.22;
+              float bank=smoothstep(.1,.94,abs(vLat/uHW+bend)+.34*(n1-.5));
+              vec3 reflected=mix(vec3(.26,.52,.75),vec3(.052,.067,.084),smoothstep(.19,.7,bank+.47*hx+.2*hz));
+              vec3 col=mix(base*(.67+.56*n2),reflected,.12+.68*fres);
+              col*=1.-.42*bank;
+              col+=vec3(.10,.19,.18)*smoothstep(.64,.86,n2+.11*hx2);
+            `).replace('edge * (0.45 + 0.55 * n2)','edge * smoothstep(.2,.69,n2) * (.32 + .65*n1)').replace('140.0) * 2.2','96.0) * 1.2');
+        }
         if(u){
           const top=u.top||u.uTop,mid=u.mid||u.uMid,horizon=u.hor||u.uHor;
           if(top&&mid&&horizon&&top.value&&top.value.isColor){top.value.set(look.top);mid.value.set(look.mid);horizon.value.set(look.horizon);dome=object;}
@@ -83,7 +97,7 @@ window.RQ_WORLD_PRESENTATION = (() => {
           if(previous)previous.call(this,shader,...args);
           shader.vertexShader='varying vec3 rqSurfaceWorld;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nrqSurfaceWorld=(modelMatrix*vec4(position,1.)).xyz;');
           shader.fragmentShader='varying vec3 rqSurfaceWorld;\nfloat rqSurfaceHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-float rqGrit=rqSurfaceHash(floor(rqSurfaceWorld.xz*18.));
+float rqGrit=mix(rqSurfaceHash(floor(rqSurfaceWorld.xz*10.)),.5,smoothstep(.04,.24,length(fwidth(rqSurfaceWorld))));
 float rqStrata=sin(rqSurfaceWorld.y*2.8+sin(rqSurfaceWorld.x*.17)*1.4)*.5+.5;
 diffuseColor.rgb*=.87+.15*rqGrit;
 diffuseColor.rgb*=mix(vec3(.87,.92,1.0),vec3(1.05,1.0,.94),smoothstep(.1,.85,rqStrata));`);
@@ -107,6 +121,11 @@ diffuseColor.rgb*=mix(vec3(.87,.92,1.0),vec3(1.05,1.0,.94),smoothstep(.1,.85,rqS
       stars.frustumCulled=false;
       stars.onBeforeRender=(r,s,camera)=>stars.matrixWorld.copyPosition(camera.matrixWorld);
       scene.add(stars);
+    }
+    if(renderer.domElement.closest?.('.rr-root')){
+      const glint=new T.DirectionalLight('#6fe1ff',2.1);
+      glint.position.set(-2,3,-4);
+      scene.add(glint);
     }
     if(scene.userData.rqGround)window.RQLandscape?.map(T,scene,renderer,page);
     if(page==='arcade'&&renderer.domElement.closest('.si-root'))skyFortMaterials(T,scene);

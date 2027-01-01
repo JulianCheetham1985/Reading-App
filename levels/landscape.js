@@ -21,8 +21,8 @@ window.RQLandscape=(()=>{
     const prior=scene.onBeforeRender;
     scene.onBeforeRender=function(...args){prior?.apply(this,args);clock.value=still?0:performance.now()*.001;};
     // A broad cool fill keeps north-facing slopes legible through dusk.
-    group.add(new T.HemisphereLight(night?'#b5dcff':'#fff6da',night?'#6a8196':'#bb987c',night?1.38:1.04));
-    const rim=new T.DirectionalLight(night?'#93dfff':'#ffd891',night?1.42:1.13);
+    group.add(new T.HemisphereLight(night?'#b5dcff':'#fff6da',night?'#6a8196':'#bb987c',night?.42:1.04));
+    const rim=new T.DirectionalLight(night?'#93dfff':'#ffd891',night?.78:1.13);
     rim.position.set(40,46,60);group.add(rim);
     scene.fog.near=night?109:126;scene.fog.far=night?312:337;
     const noise=`
@@ -62,7 +62,7 @@ float segment(vec2 p,vec2 a,vec2 b){
     shader(land.material,sand+`
 vec3 N=normalize(cross(dFdx(loc),dFdy(loc)));
 float wall=1.-smoothstep(.55,.91,abs(N.y));
-vec3 base=mix(diffuseColor.rgb,diffuseColor.rgb*${night?'vec3(.49,1.14,1.41)':'vec3(1.21,.9,.74)'},.79);
+vec3 base=mix(diffuseColor.rgb,diffuseColor.rgb*${night?'vec3(.36,.75,1.02)':'vec3(1.21,.9,.74)'},.79);
 vec3 stone=mix(${rock},${light},.21+band*.17+strata*.09+rough*.26);
 base=mix(base,stone,wall*.83);
 base*=.83+grains+rough*.15+rqNoise(loc.xz*.12)*.13;
@@ -98,6 +98,25 @@ diffuseColor.rgb=base;
     }
     const bath=new T.DataTexture(pixels,size,size);
     bath.minFilter=bath.magFilter=1006;bath.needsUpdate=true;
+    if(night){
+      // Blend the duplicate face normals along the exposed cliffs. Retain the
+      // hand-painted vertex colours and the hard silhouettes at the cliff tops.
+      const g=land.geometry, pos=g.attributes.position, normal=g.attributes.normal;
+      const shared=new Map();
+      const index=i=>pos.getX(i)+','+pos.getZ(i);
+      for(let i=0;i<pos.count;i++){
+        const key=index(i);
+        if(!shared.has(key))shared.set(key,new T.Vector3());
+        shared.get(key).add(new T.Vector3().fromBufferAttribute(normal,i));
+      }
+      const v=new T.Vector3();
+      for(let i=0;i<pos.count;i++){
+        v.fromBufferAttribute(normal,i).lerp(shared.get(index(i)).normalize(),.76).normalize();
+        normal.setXYZ(i,v.x,v.y,v.z);
+      }
+      normal.needsUpdate=true;
+      land.material.flatShading=false;
+    }
     const wet=water.material;
     wet.roughness=.47;wet.metalness=.02;wet.opacity=.96;
     shader(wet,`
@@ -129,21 +148,21 @@ diffuseColor.rgb=sea;
     const peaks=[],pines=[],trunks=[],boulders=[],lamps=[],lights=[],shadows=[];
     const pick=arr=>arr[Math.floor(random()*arr.length)];
     // Serrated ridgelines grouped around broad shoulders. Avoid the navigable canyon.
-    for(let j=0;j<(night?34:19);j++){
+    for(let j=0;j<(19);j++){
       let x=-159+random()*318,z=-44-random()*130;
-      if(j<(night?8:4)){x=(j%2===0?-1:1)*(62+random()*33);z=12-random()*53}
+      if(j<(night?5:4)){x=(j%2===0?-1:1)*(62+random()*33);z=12-random()*53}
       if(night&&Math.abs(x)<22)continue;
-      let h=Math.min(1,(-z+Math.abs(x)*.48)/125)*(night?67:28);
+      let h=Math.min(1,(-z+Math.abs(x)*.48)/125)*(night?32:28);
       if(h<6)continue;
       for(let k=0;k<(low?6:11);k++){
         const xx=x+(random()-.5)*30,zz=z+(random()-.5)*18;
         if(night&&Math.abs(xx)<15||Math.abs(xx)<47&&zz>-42)continue;
         const y=ground(xx,zz);if(y<2)continue;
-        const height=(.58+random()*.66)*h, w=(night?.54:.66)*height*(.45+random());
+        const height=(.58+random()*.66)*h, w=(night?.96:.66)*height*(.45+random());
         peaks.push([xx,y-6,zz,w,height+4,w*(.55+random()*.4),random()*6,pick(['#fffbea','#dfd6c9','#c7c3c3'])]);
       }
     }
-    const ridge=new T.CylinderGeometry(night?.05:.39,1,1,10,8);
+    const ridge=new T.CylinderGeometry(night?.23:.39,1,1,10,8);
     ridge.translate(0,.5,0);
     const attr=ridge.attributes.position;
     for(let i=0;i<attr.count;i++){
@@ -155,7 +174,7 @@ diffuseColor.rgb=sea;
     const geology=new T.MeshStandardMaterial({flatShading:true,roughness:1,side:2});
     shader(geology,sand+`
 vec3 rock=mix(${rock},${light},.27+.14*band+.1*strata+.16*rough);
-${night?'rock=mix(rock,vec3(.64,.76,.85),smoothstep(54.,65.,loc.y+rough*14.));':''}
+${night?'rock=mix(rock,vec3(.64,.76,.85),smoothstep(48.,63.,loc.y+rough*14.));':''}
 diffuseColor.rgb*=rock*(.84+grains);
 `,'rq-rock');
     batch(ridge,geology,peaks);
@@ -164,7 +183,7 @@ diffuseColor.rgb*=rock*(.84+grains);
       if(Math.abs(x)<38&&z>-35)continue;
       for(let k=0;k<(night?22:10);k++){
         const xx=x+(random()-.5)*19,zz=z+(random()-.5)*15,y=ground(xx,zz);
-        if(y<2||!night&&(zz>19||[ground(xx,zz+1.6),ground(xx,zz-1.6),ground(xx-1.6,zz),ground(xx+1.6,zz)].some(v=>Math.abs(v-y)>.65))||Math.abs(xx)<38&&zz>-31||!night&&Math.hypot((xx+31)/21,(zz+3)/14)<1.1||Math.abs(y-ground(xx+1,zz))>1.2)continue;
+        if(y<2||(!night&&zz>19||[ground(xx,zz+1.6),ground(xx,zz-1.6),ground(xx-1.6,zz),ground(xx+1.6,zz)].some(v=>Math.abs(v-y)>.65))||Math.abs(xx)<38&&zz>-31||!night&&Math.hypot((xx+31)/21,(zz+3)/14)<1.1||Math.abs(y-ground(xx+1,zz))>1.2)continue;
         const h=(1.1+random()**2*4.1)*(night?1:.85),w=h*(night?.2:.41);
         shadows.push([xx,y+.08,zz,w*1.6,.05,w,random()*6,'#192025']);
         trunks.push([xx,y-.14,zz,w*.16,h*.65,w*.16,0,'#513027']);
