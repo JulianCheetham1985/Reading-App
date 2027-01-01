@@ -10,6 +10,15 @@ for(const page of pages){
     const key=(match[1]||match[2]||match[3]).toLowerCase();
     assert.match(bank[key]?.[0]||'',/^lesson/,page+' '+key);
   }
+  // Each single-gap question needs both a masked reading and a complete reveal.
+  if(page!=='level1')for(const match of html.matchAll(/gap:\["(\w+)"[^\]]+\]\}/g)){
+    const end=match.index+match[0].length;
+    const full=html.slice(end,end+165).match(/\](?:,text:|,)(["'])(.{3,105}?)[.!?]\1/)?.[2]?.toLowerCase();
+    assert(bank[full],page+' missing answer '+full);
+    const masked=full.replace(new RegExp('\\b'+match[1].toLowerCase()+'\\b'),'something');
+    assert(bank[masked]&&masked!==full,page+' missing prompt '+masked);
+    assert.notDeepEqual(bank[masked],bank[full]);
+  }
   for(const [key,[file,offset,duration]] of Object.entries(bank)){
     assert(offset>=0&&duration>.14&&fs.existsSync(__dirname+'/assets/audio/'+file+'.mp3'),key);
   }

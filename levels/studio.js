@@ -122,7 +122,7 @@ window.RQStudio = (() => {
     const id=lastVoice;
     const use=selected && !key.includes('___');
     const row=use&&(await timeout(script,900))?.[lookup];
-    const lessonAudio=row&&/^(lesson|syllables)|-letters$/.test(row[0]);
+    const lessonAudio=row&&/^(lesson|syllables|prompt-|answers)|-letters$/.test(row[0]);
     const data=row&&await timeout(buffer(row[0]),isGuide?1900:lessonAudio?1600:700);
     if(id!==lastVoice||muted()||document.hidden||!open)return 'muted';
     if(!data||ctx.state!=='running'){
@@ -184,7 +184,7 @@ window.RQStudio = (() => {
     }catch{return;}
     ready=true;
     const manifest=first?'fern-reader':ridge?'ridge-reader':'reader';
-    script=fetchOK(manifest+'.json?v=voice1').then(r=>r.json()).catch(()=>null);
+    script=fetchOK(manifest+'.json?v=voice2').then(r=>r.json()).catch(()=>null);
     const classic=s.speak.bind(s);
     originalStop=s.stop.bind(s);
     selected=review||!first||!stored('rd.voice')||stored('rd.voice')==='studio';
