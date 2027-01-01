@@ -9,6 +9,9 @@ window.RQ_WORLD_PRESENTATION = (() => {
   };
   function skyFortMaterials(T,scene){
     if(scene.userData.sky)scene.userData.sky.visible=false;
+    if(scene.userData.clouds)scene.userData.clouds.visible=false;
+    const fill=new T.HemisphereLight('#ffeaca','#9ec6ff',1.65);
+    scene.add(fill);
     const maps=new Set();
     scene.traverse(object=>{
       const list=object.material?(Array.isArray(object.material)?object.material:[object.material]):[];
@@ -21,7 +24,7 @@ window.RQ_WORLD_PRESENTATION = (() => {
       const canvas=document.createElement('canvas');canvas.width=canvas.height=1024;const ctx=canvas.getContext('2d');
       if(!ctx)continue;
       let seed=771;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
-      const colours=['#657262','#535e54','#625d50','#636e79','#283f4b','#9b9d91','#b4bcb3','#625646','#82725b','#3d6251','#929d9c','#526166','#68716b','#243844','#263c46','#c2c4b3'];
+      const colours=['#80a965','#667a53','#806349','#758ca5','#385265','#9b9d91','#b4bcb3','#625646','#82725b','#438563','#929d9c','#526166','#68716b','#243844','#263c46','#c2c4b3'];
       for(let tile=0;tile<16;tile++){
         const x=tile%4*256,y=Math.floor(tile/4)*256;ctx.save();ctx.beginPath();ctx.rect(x,y,256,256);ctx.clip();ctx.translate(x,y);
         ctx.fillStyle=colours[tile];ctx.fillRect(0,0,256,256);
@@ -53,10 +56,37 @@ window.RQ_WORLD_PRESENTATION = (() => {
     }
     const dome=new T.Mesh(new T.SphereGeometry(220,24,12),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,
       vertexShader:'varying vec3 rqSkyDirection;void main(){rqSkyDirection=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p;gl_Position.z=p.w*.9999;}',
-      fragmentShader:'varying vec3 rqSkyDirection;void main(){vec3 d=normalize(rqSkyDirection);float h=max(0.,d.y);vec3 c=mix(vec3(.64,.68,.69),vec3(.11,.19,.29),smoothstep(0.,.75,h));float sun=pow(max(0.,dot(d,normalize(vec3(-.5,.25,-.6)))),90.);c+=vec3(.6,.35,.12)*sun;gl_FragColor=vec4(c,1.);#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'.replace(';#include',';\n#include')
+      fragmentShader:`
+varying vec3 rqSkyDirection;
+float skyHash(vec2 a){vec3 b=fract(vec3(a.xyx)*.1031);b+=dot(b,b.yzx+33.33);return fract((b.x+b.y)*b.z);}
+float clouds(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(skyHash(i),skyHash(i+vec2(1.,0.)),f.x),mix(skyHash(i+vec2(0.,1.)),skyHash(i+1.),f.x),f.y);
+}
+void main(){
+ vec3 d=normalize(rqSkyDirection);float h=max(0.,d.y);
+ vec3 c=mix(vec3(.24,.49,.78),vec3(.025,.11,.32),smoothstep(-.05,.67,h));
+ vec2 q=d.xz*2.8/max(.055,h+.06);
+ float n=clouds(q)*.54+clouds(q*2.07)*.27+clouds(q*4.5)*.13+clouds(q*9.3)*.06;
+ float cloud=smoothstep(.48,.72,n)*smoothstep(.02,.24,h);
+ c=mix(c,mix(vec3(.55,.49,.57),vec3(1.,.92,.78),smoothstep(.45,.75,n)),cloud*.84);
+ float sun=max(0.,dot(d,normalize(vec3(-.5,.25,-.6))));
+ c+=vec3(1.,.64,.3)*(pow(sun,24.)*.45+pow(sun,256.)*.9+smoothstep(.9991,.9993,sun)*2.);
+ // Two cloud layers under the islands, with a warm sun-facing edge.
+ float below=smoothstep(.01,.23,-d.y);
+ vec2 floorUV=2.85*d.xz/max(.17,-d.y+.12);
+ float mist=clouds(floorUV)*.56+clouds(floorUV*2.1)*.29+clouds(floorUV*4.3)*.15;
+ vec3 bank=mix(vec3(.106,.218,.42),vec3(.55,.69,.83),smoothstep(.26,.65,mist));
+ bank=mix(bank,vec3(1.,.85,.66),smoothstep(.56,.76,mist));
+ c=mix(c,bank,below);
+ c+=vec3(.24,.12,.06)*exp(-abs(d.y)*9.);
+ gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+}`
     }));
     dome.frustumCulled=false;dome.renderOrder=-30;dome.onBeforeRender=(r,s,camera)=>dome.matrixWorld.copyPosition(camera.matrixWorld);scene.add(dome);
-    if(scene.fog&&scene.fog.color)scene.fog.color.set('#9eafb7');
+    if(scene.fog&&scene.fog.color)scene.fog.color.set('#9bbada');
     document.documentElement.dataset.rqSkyFort='weathered';
   }
   function styleScene(T,scene,renderer,page){

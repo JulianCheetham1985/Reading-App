@@ -11,6 +11,14 @@ for(const name of fs.readdirSync(__dirname+'/levels').filter(n=>n.endsWith('.htm
  let cleaned=current.replace('(()=>{if(window.RQ_ENTRY_LOCKED)return;','(()=>{');
  if(name==='level4.html')cleaned=cleaned.replace("BIG SCREEN CITY  ·  GECKO'S CLIMB",'REDROCK RIDGE  ·  QUARRY WORD HUNT').replace('BIG SCREEN CITY  ·  LEVEL 4','REDROCK RIDGE  ·  LEVEL 2');
  for(const [addition,base] of [
+ ["const _=a*.39,E=an(\"#FFAD37\",a*.8)","const _=a*.34,E=an(yi,a*.8)"],
+ ["const k=_*(1.15+.15*Math.sin(v*30))","const k=_*(1.5+.25*Math.sin(v*38))"],
+ ["h.closePath(),h.fillStyle=\"#FFAE35\",h.fill(),h.strokeStyle=\"#151C32\",h.lineWidth=Math.max(1.6,a*.06)","h.closePath(),h.fill(),h.strokeStyle=yi,h.lineWidth=Math.max(1.4,a*.055)"],
+ ["h.shadowColor=\"#FFB947\",h.shadowBlur=ei?0:a*.22,h.stroke(),h.fillStyle=\"#FFF7CD\",h.shadowColor=\"#FFE6A2\"","h.shadowColor=yi,h.shadowBlur=ei?0:a*.3,h.stroke(),h.fillStyle=\"#E8FFFB\",h.shadowColor=\"#9FFFF0\""],
+ ["h.clearRect(0,0,h.canvas.width,h.canvas.height),h.setTransform(pi","h.drawImage(Wi,0,0),h.setTransform(pi"],
+ ["c.clearRect(0,0,c.canvas.width,c.canvas.height)","c.drawImage(zn(),0,0)"],
+ ["kicker:\"Reading Quest\",title:\"Arcade\"","kicker:\"Arcade demos\",title:\"Arcade\""],
+ ["Choose a word level, then play a maze, a treasure hunt or a sky adventure.","Three new game types to try. Each one works on Level 1, 2 or 3."],
  ["exp(-pow(abs(d.y * 0.95 - d.x * 0.42 + 0.12) / 0.42, 2.0))","exp(-pow((d.y * 0.95 - d.x * 0.42 + 0.12) / 0.42, 2.0))"],
  ["Ln.x+=(be.x+10-Ln.x)*$,Ln.y+=(be.y+1.6-Ln.y)*$,Ln.z+=(be.z-7.2-Ln.z)*$","Ln.x+=(be.x+7.5-Ln.x)*$,Ln.y+=(be.y+1.2-Ln.y)*$,Ln.z+=(be.z-6.5-Ln.z)*$"],
  ["exp(-pow(abs(d.y * 0.95 - d.x * 0.42 + 0.12) / 0.42, 2.0))","exp(-pow((d.y * 0.95 - d.x * 0.42 + 0.12) / 0.42, 2.0))"],
@@ -21,7 +29,7 @@ for(const name of fs.readdirSync(__dirname+'/levels').filter(n=>n.endsWith('.htm
  ["h.ellipse(f*.05,0,f*.42,f*.62,0,0,ii),h.fill(),h.strokeStyle=\"#FFF0BC\",h.lineWidth=Q*.047,h.stroke(),h.fillStyle=\"#1F2937\"","h.ellipse(f*.05,0,f*.42,f*.62,0,0,ii),h.fill(),h.fillStyle=\"#1F2937\""],
  ["Ir(a,p.x,p.y,p.w,p.h,16,\"rgba(9,29,39,.96)\"),a.font=He","Ir(a,p.x,p.y,p.w,p.h,16),a.font=He"],
  ["function jr(g,T,B,te){x.keys.textContent=y.touch?\"Swipe to move · Tap Drop\":\"← → move · ↓ faster · Space drop · B bin · H hint\";const ce=39+Ln","function jr(g,T,B,te){const ce=39+Ln"],
- ["h.clearRect(0,0,h.canvas.width,h.canvas.height)","h.drawImage(T,0,0)"],
+ ["h.clearRect(0,0,h.canvas.width,h.canvas.height),h.setTransform(Ni","h.drawImage(T,0,0),h.setTransform(Ni"],
  ["l.clearRect(0,0,l.canvas.width,l.canvas.height)","l.drawImage(V(),0,0)"],
  ["k.clearRect(0,0,k.canvas.width,k.canvas.height)","k.drawImage(Jn(),0,0)"],
  ["T.clearRect(0,0,Lr,Hi),T.save(),T.beginPath(),T.rect(ae,ce,ve,pt)","T.save(),T.beginPath(),T.rect(ae,ce,ve,pt)"],

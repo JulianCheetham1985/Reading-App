@@ -115,3 +115,20 @@ html .ll-screen .ll-games .ll-game[data-g="l4-crew"]>b{font-size:clamp(16px,1.48
 @media(max-width:700px){html .ll-screen .ll-games .ll-game[data-g="l4-crew"]>b{font-size:24px!important}}
 html .llt-splash[data-station=l4-crew]{--splash-art:url(../assets/workshop.webp);background-size:cover!important;background-position:center!important}
 html .llt-splash[data-station=l4-board]{--splash-art:url(../assets/temple.webp);background-size:cover!important;background-position:center!important}
+
+html[data-rq-world=arcade] .ll-screen:has([data-a=play]){background:linear-gradient(#07172b22,#06112c48),url(../assets/vault.webp) center/cover!important}
+html[data-rq-world=arcade] .qb-root{background:linear-gradient(#07172b22,#06112c48),url(../assets/vault.webp) center/cover!important}
+html[data-rq-world=arcade] .wm-root{background:linear-gradient(#160c3cb0,#061526a1),url(../assets/neon.webp) center/cover!important}
+html .si-root .si-tip{color:#fff5d4!important;border-radius:12px!important}
+html .si-root .si-btn:not(.si-primary){border-radius:12px}
+html .ll-wide .ll-levels{display:flex;flex-wrap:wrap;gap:8px}
+html .ll-wide .ll-levels button{min-height:44px;font-size:15px}
+html .ll-wide .ll-levels button[aria-pressed=false]{color:#edf5fb!important;background:#183046!important}
+@media(max-width:480px){html .ll-wide .ll-levels button{min-width:0;flex:1;padding:9px!important}}
+
+html .si-root .si-card :is(.si-kick,.si-fb){color:#80eede}
+html .si-root .si-card .si-fb.miss{color:#ffb788}
+html .si-root .si-card .si-hint{color:#d3e4ee}
+html .si-root .si-card .si-gap{border-color:#80eede}
+html .wm-root .wm-card .wm-btn.wm-start{color:#0b2332!important;background:var(--key)!important;border:0!important;box-shadow:inset 0 -3px #0002!important}
+html .ll-games button.ll-game[data-g^="a-"]{border-radius:16px!important}
